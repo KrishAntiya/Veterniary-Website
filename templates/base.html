@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare | Trusted Veterinary Medicines</title>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=9">
+
+    <!-- HTMX for dynamic interactions (Phase 4) -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Top Notification Bar -->
+    <div class="top-bar">
+        <div class="container">
+            <div class="top-bar-features">
+                <span><i class="fa-solid fa-check-circle" style="color:var(--primary-green)"></i> 100% Genuine
+                    Medicines</span>
+                <span><i class="fa-solid fa-shield-halved" style="color:var(--primary-green)"></i> Vet Approved
+                    Store</span>
+                <span><i class="fa-solid fa-truck-fast" style="color:var(--primary-green)"></i> Fast Delivery Pan
+                    India</span>
+                <span><i class="fa-solid fa-rotate-left" style="color:var(--primary-green)"></i> 7 Days Easy
+                    Returns</span>
+            </div>
+            <div class="top-bar-help">
+                <span>Need Help? <strong>1800 123 4567</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+        <div class="container navbar">
+            <!-- Logo -->
+            <a href="/" class="logo">
+                <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" style="height: 60px;">
+                <div class="logo-text">
+                    <span class="logo-title">SwastikPharma</span>
+                    <span class="logo-subtitle">Veterinary Pharma</span>
+                </div>
+            </a>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="category-dropdown-wrapper">
+                    <button class="category-dropdown">All Categories <i class="fa-solid fa-chevron-down" style="margin-left:5px; font-size:12px;"></i></button>
+                    <div class="category-menu-content">
+                        <div class="menu-section">
+                            <h4><i class="fa-solid fa-paw" style="color:var(--text-dark);"></i> By Animal</h4>
+                            <a href="#"><i class="fa-solid fa-cow"></i> Cattle & Dairy</a>
+                            <a href="#"><i class="fa-solid fa-dog"></i> Dogs & Puppies</a>
+                            <a href="#"><i class="fa-solid fa-cat"></i> Cats & Kittens</a>
+                            <a href="#"><i class="fa-solid fa-kiwi-bird"></i> Poultry / Birds</a>
+                            <a href="#"><i class="fa-solid fa-horse"></i> Equine / Horses</a>
+                            <a href="#"><i class="fa-solid fa-fish"></i> Aqua / Fish</a>
+                        </div>
+                        <div class="menu-section">
+                            <h4><i class="fa-solid fa-box-open" style="color:var(--text-dark);"></i> By Product Type</h4>
+                            <a href="#"><i class="fa-solid fa-pills"></i> Feed Supplements</a>
+                            <a href="#"><i class="fa-solid fa-syringe"></i> Vaccines & Injections</a>
+                            <a href="#"><i class="fa-solid fa-pump-medical"></i> Tick & Flea Control</a>
+                            <a href="#"><i class="fa-solid fa-bugs"></i> Dewormers</a>
+                            <a href="#"><i class="fa-solid fa-stethoscope"></i> Clinical Equipment</a>
+                            <a href="#"><i class="fa-solid fa-spray-can"></i> Wound Care</a>
+                        </div>
+                    </div>
+                </div>
+                <input type="text" class="search-input" placeholder="Search medicines, supplements...">
+                <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- User Actions -->
+            <div class="header-actions">
+                <div class="action-item">
+                    <div class="action-icon"><i class="fa-regular fa-user"></i></div>
+                    <div class="action-text">
+                        <span>Login / Signup</span>
+                        <strong>My Account <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></strong>
+                    </div>
+                </div>
+                <div class="action-item">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-count">0</span>
+                    </div>
+                    <div class="action-text">
+                        <span>My Cart</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area (Dynamic) -->
+    <main>
+        {% block content %}
+        {% endblock content %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="container">
+                <div class="newsletter">
+                    <h3>Subscribe to our Newsletter</h3>
+                    <p>Get updates on offers, new products and more.</p>
+                    <div class="newsletter-form">
+                        <input type="email" placeholder="Enter your email">
+                        <button>Subscribe</button>
+                    </div>
+                </div>
+                <div class="footer-trust">
+                    <div class="trust-item">
+                        <i class="fa-solid fa-mobile-screen" style="font-size:30px;"></i>
+                        <div>
+                            <strong>Download Our App</strong>
+                            <div style="font-size:12px;">Android & iOS</div>
+                        </div>
+                    </div>
+                    <div class="trust-item">
+                        <i class="fa-solid fa-shield-check" style="font-size:30px;"></i>
+                        <div>
+                            <strong>Secure Shopping</strong>
+                            <div style="font-size:12px;">100% Secure Payments</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-main">
+            <div class="container">
+                <div class="footer-col">
+                    <a href="/" class="logo" style="margin-bottom:15px; display:inline-flex;">
+                        <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" style="height: 60px;">
+                        <div class="logo-text">
+                            <span class="logo-title">SwastikPharma</span>
+                            <span class="logo-subtitle">Veterinary Pharma</span>
+                        </div>
+                    </a>
+                    <p style="font-size:13px; color:var(--text-muted); line-height:1.6;">India's most trusted online
+                        store for veterinary medicines, supplements & pet care products.</p>
+                    <div style="margin-top:15px; display:flex; gap:10px;">
+                        <i class="fa-brands fa-facebook" style="font-size:20px; color:var(--text-muted);"></i>
+                        <i class="fa-brands fa-instagram" style="font-size:20px; color:var(--text-muted);"></i>
+                        <i class="fa-brands fa-youtube" style="font-size:20px; color:var(--text-muted);"></i>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="#">All Categories</a></li>
+                        <li><a href="#">Medicines</a></li>
+                        <li><a href="#">Supplements</a></li>
+                        <li><a href="#">Vaccines</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Customer Service</h4>
+                    <ul>
+                        <li><a href="#">My Orders</a></li>
+                        <li><a href="#">Returns & Refunds</a></li>
+                        <li><a href="#">Shipping Policy</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Information</h4>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Contact Us</h4>
+                    <ul style="color:var(--text-muted); font-size:14px; line-height:2;">
+                        <li><i class="fa-solid fa-phone"></i> 6355347924</li>
+                        <li><i class="fa-solid fa-envelope"></i> support@vetcare.in</li>
+                        <li><i class="fa-solid fa-location-dot"></i> Palanpur, Gujarat, India</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                &copy; 2024 VetCare. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

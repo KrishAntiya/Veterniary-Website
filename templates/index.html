@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="hero-section" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url({% static 'images/hero-bg.png' %});">
+    <div class="container hero-container">
+        <div class="hero-content">
+            <h1>Trusted Veterinary Medicines Delivered to <span class="text-green">Your Doorstep</span></h1>
+            <p>Genuine medicines, supplements and healthcare products for pets and livestock.</p>
+            
+            <div class="hero-buttons">
+                <a href="#" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
+                <a href="#" class="btn btn-outline" style="color: white; border-color: white;">Upload Prescription <i class="fa-solid fa-arrow-up-from-bracket"></i></a>
+            </div>
+            
+            <div class="hero-features" style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2);">
+                <div class="hero-feature-item" style="color: white;">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-check"></i></div>
+                    <div>
+                        <strong>100% Genuine</strong><br>Products
+                    </div>
+                </div>
+                <div class="hero-feature-item" style="color: white;">
+                    <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
+                    <div>
+                        <strong>Easy Returns</strong><br>7 Days Return
+                    </div>
+                </div>
+                <div class="hero-feature-item" style="color: white;">
+                    <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div>
+                        <strong>Express Delivery</strong><br>Across India
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section categories-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Shop by Category</h2>
+            <a href="#" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="#" class="category-card">
+                <div class="category-image">
+                    {% if category.image %}
+                    <img src="{{ category.image.url }}" alt="{{ category.name }}">
+                    {% else %}
+                    <i class="fa-solid fa-paw fa-3x" style="color:var(--border-color);"></i>
+                    {% endif %}
+                </div>
+                <h3>{{ category.name }}</h3>
+            </a>
+            {% empty %}
+            <p>No categories found yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section class="section featured-products-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <a href="#" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="products-carousel-container" style="position: relative;">
+            <div class="products-grid" id="featured-products-grid">
+                {% for product in featured_products %}
+                <div class="product-card">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);"><i class="fa-solid fa-image fa-3x"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price|floatformat:"0" }}</span>
+                            {% if product.old_price %}
+                            <span class="old-price">₹{{ product.old_price|floatformat:"0" }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating">
+                            <div class="stars" style="font-size:11px;">
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                            </div>
+                            <span>({{ product.reviews_count }})</span>
+                        </div>
+                        <button class="btn btn-primary btn-block">Add to Cart <i class="fa-solid fa-cart-plus" style="margin-left:5px;"></i></button>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No featured products found yet.</p>
+                {% endfor %}
+            </div>
+            {% if featured_products %}
+            <button class="scroll-btn scroll-left" onclick="document.getElementById('featured-products-grid').scrollBy({left: -250, behavior: 'smooth'})" aria-label="Scroll Left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="scroll-btn scroll-right" onclick="document.getElementById('featured-products-grid').scrollBy({left: 250, behavior: 'smooth'})" aria-label="Scroll Right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock content %}
