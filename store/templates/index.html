@@ -2,31 +2,38 @@
 {% load static %}
 
 {% block content %}
-<section class="hero-section" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url({% static 'images/hero-bg.png' %});">
+<!-- Hero Banner Section -->
+<section class="hero-section"
+    style="background-image: linear-gradient(rgba(0, 0, 0, 0.50), rgba(0, 0, 0, 0.50)), url('{% static 'images/hero-bg.png' %}');">
     <div class="container hero-container">
         <div class="hero-content">
-            <h1>Trusted Veterinary Medicines Delivered to <span class="text-green">Your Doorstep</span></h1>
-            <p>Genuine medicines, supplements and healthcare products for pets and livestock.</p>
-            
+            <h1>
+                Trusted Veterinary Medicines Delivered to
+                <span class="text-green">Your Doorstep</span>
+            </h1>
+            <p>
+                Genuine medicines, supplements and healthcare products
+                for pets and livestock.
+            </p>
             <div class="hero-buttons">
                 <a href="#" class="btn btn-primary">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-                <a href="#" class="btn btn-outline" style="color: white; border-color: white;">Upload Prescription <i class="fa-solid fa-arrow-up-from-bracket"></i></a>
+                <a href="#" class="btn btn-outline btn-outline-light">Upload Prescription <i
+                        class="fa-solid fa-arrow-up-from-bracket"></i></a>
             </div>
-            
-            <div class="hero-features" style="background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255,255,255,0.2);">
-                <div class="hero-feature-item" style="color: white;">
-                    <div class="feature-icon"><i class="fa-solid fa-shield-check"></i></div>
+            <div class="hero-features">
+                <div class="hero-feature-item">
+                    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
                     <div>
                         <strong>100% Genuine</strong><br>Products
                     </div>
                 </div>
-                <div class="hero-feature-item" style="color: white;">
+                <div class="hero-feature-item">
                     <div class="feature-icon"><i class="fa-solid fa-rotate-left"></i></div>
                     <div>
                         <strong>Easy Returns</strong><br>7 Days Return
                     </div>
                 </div>
-                <div class="hero-feature-item" style="color: white;">
+                <div class="hero-feature-item">
                     <div class="feature-icon"><i class="fa-solid fa-truck-fast"></i></div>
                     <div>
                         <strong>Express Delivery</strong><br>Across India
@@ -78,7 +85,10 @@
                         {% if product.image %}
                         <img src="{{ product.image.url }}" alt="{{ product.name }}">
                         {% else %}
-                        <div style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);"><i class="fa-solid fa-image fa-3x"></i></div>
+                        <div
+                            style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);">
+                            <i class="fa-solid fa-image fa-3x"></i>
+                        </div>
                         {% endif %}
                     </div>
                     <div class="product-info">
@@ -99,7 +109,8 @@
                             </div>
                             <span>({{ product.reviews_count }})</span>
                         </div>
-                        <button class="btn btn-primary btn-block">Add to Cart <i class="fa-solid fa-cart-plus" style="margin-left:5px;"></i></button>
+                        <button class="btn btn-primary btn-block">Add to Cart <i class="fa-solid fa-cart-plus"
+                                style="margin-left:5px;"></i></button>
                     </div>
                 </div>
                 {% empty %}
@@ -107,10 +118,14 @@
                 {% endfor %}
             </div>
             {% if featured_products %}
-            <button class="scroll-btn scroll-left" onclick="document.getElementById('featured-products-grid').scrollBy({left: -250, behavior: 'smooth'})" aria-label="Scroll Left">
+            <button class="scroll-btn scroll-left"
+                onclick="document.getElementById('featured-products-grid').scrollBy({left: -250, behavior: 'smooth'})"
+                aria-label="Scroll Left">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
-            <button class="scroll-btn scroll-right" onclick="document.getElementById('featured-products-grid').scrollBy({left: 250, behavior: 'smooth'})" aria-label="Scroll Right">
+            <button class="scroll-btn scroll-right"
+                onclick="document.getElementById('featured-products-grid').scrollBy({left: 250, behavior: 'smooth'})"
+                aria-label="Scroll Right">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
             {% endif %}

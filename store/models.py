@@ -1,4 +1,45 @@
 from django.db import models
+from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+
+class CustomUserManager(BaseUserManager):
+    def create_user(self, Email, FullName, password=None, **extra_fields):
+        if not Email:
+            raise ValueError('The Email must be set')
+        email = self.normalize_email(Email)
+        user = self.model(Email=email, FullName=FullName, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_superuser(self, Email, FullName, password=None, **extra_fields):
+        extra_fields.setdefault('is_staff', True)
+        extra_fields.setdefault('is_superuser', True)
+        return self.create_user(Email, FullName, password, **extra_fields)
+
+class CustomUser(AbstractBaseUser, PermissionsMixin):
+    UserId = models.AutoField(primary_key=True, db_column='UserId')
+    FullName = models.CharField(max_length=100, db_column='FullName')
+    Email = models.EmailField(max_length=255, unique=True, db_column='Email')
+    password = models.CharField(max_length=255, db_column='PasswordHash', verbose_name='password')
+    PhoneNumber = models.CharField(max_length=20, null=True, blank=True, db_column='PhoneNumber')
+    is_active = models.BooleanField(default=True, db_column='IsActive')
+    is_staff = models.BooleanField(default=False) # required by django admin
+    IsEmailVerified = models.BooleanField(default=False, db_column='IsEmailVerified')
+    CreatedAt = models.DateTimeField(auto_now_add=True, db_column='CreatedAt')
+    UpdatedAt = models.DateTimeField(auto_now=True, null=True, blank=True, db_column='UpdatedAt')
+    last_login = models.DateTimeField(null=True, blank=True, db_column='LastLoginAt', verbose_name='last login')
+
+    objects = CustomUserManager()
+
+    USERNAME_FIELD = 'Email'
+    REQUIRED_FIELDS = ['FullName']
+
+    class Meta:
+        db_table = 'Users'
+
+    def __str__(self):
+        return self.Email
+
 
 class Category(models.Model):
     name = models.CharField(max_length=100)

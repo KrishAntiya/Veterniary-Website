@@ -8,7 +8,7 @@
     <title>VetCare | Trusted Veterinary Medicines</title>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=9">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=10">
 
     <!-- HTMX for dynamic interactions (Phase 4) -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
@@ -84,8 +84,13 @@
                 <div class="action-item">
                     <div class="action-icon"><i class="fa-regular fa-user"></i></div>
                     <div class="action-text">
-                        <span>Login / Signup</span>
-                        <strong>My Account <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></strong>
+                        {% if user.is_authenticated %}
+                            <span>Welcome, {{ user.FullName }}</span>
+                            <strong><a href="{% url 'logout' %}" style="text-decoration:none; color:inherit;">Logout</a></strong>
+                        {% else %}
+                            <span><a href="{% url 'login' %}" style="text-decoration:none; color:inherit;">Login</a> / <a href="{% url 'signup' %}" style="text-decoration:none; color:inherit;">Signup</a></span>
+                            <strong>My Account</strong>
+                        {% endif %}
                     </div>
                 </div>
                 <div class="action-item">

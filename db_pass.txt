@@ -1,0 +1,4 @@
+db password and user id
+login name :- swastik
+pass:- swastik123
+dbname:- SwastikPharma

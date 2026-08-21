@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Swastik Pharma - Login</title>
+    {% load static %}
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            height: 100%;
+        }
+
+        .auth-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* LEFT SIDE - IMAGE & TEXT */
+        .auth-left {
+            flex: 1.1;
+            position: relative;
+            background: url('{% static "images/farm_animals.jpg" %}') center/cover no-repeat;
+            display: flex;
+            flex-direction: column;
+            padding: 40px 60px;
+            color: #1a2a1a;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 900px) {
+            .auth-left { display: none; }
+        }
+
+        .form-logo {
+            margin-bottom: 30px;
+        }
+        .form-logo img {
+            height: 50px;
+        }
+
+
+
+        /* TESTIMONIAL CARD */
+        .testimonial-card {
+            position: absolute;
+            bottom: 40px;
+            left: 60px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 350px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .testimonial-text {
+            font-size: 0.95rem;
+            color: #1c4b37;
+            font-style: italic;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .testimonial-author img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .author-info h4 {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #1f3a2c;
+            font-weight: 700;
+        }
+        
+        .author-info p {
+            margin: 2px 0 0;
+            font-size: 0.75rem;
+            color: #4a5d53;
+        }
+
+
+        /* RIGHT SIDE - FORM */
+        .auth-right {
+            flex: 0.9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            padding: 40px;
+        }
+
+        .auth-form-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .form-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f3a2c;
+            margin: 0 0 10px 0;
+        }
+
+        .form-subtitle {
+            font-size: 0.95rem;
+            color: #8da399;
+            line-height: 1.5;
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-label-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #456b56;
+        }
+
+        .forgot-link {
+            font-size: 0.75rem;
+            color: #e58a74;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px 20px;
+            border: 1px solid #e1e8e4;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #1f3a2c;
+            background: #ffffff;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+        
+        .form-control::placeholder {
+            color: #b5c4bc;
+        }
+
+        .form-control:focus {
+            border-color: #456b56;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(69, 107, 86, 0.1);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #e1e8e4;
+            border-radius: 4px;
+            accent-color: #456b56;
+        }
+
+        .checkbox-group label {
+            font-size: 0.9rem;
+            color: #456b56;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: #456b56;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+
+        .submit-btn:hover {
+            background-color: #32503f;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: #b5c4bc;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e1e8e4;
+        }
+
+        .divider::before { margin-right: 15px; }
+        .divider::after { margin-left: 15px; }
+
+        .social-btns {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #e1e8e4;
+            border-radius: 12px;
+            background: white;
+            color: #456b56;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s ease;
+        }
+
+        .social-btn:hover {
+            background: #f8fbf9;
+            border-color: #b5c4bc;
+        }
+
+        .auth-footer {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #8da399;
+        }
+
+        .auth-footer a {
+            color: #e58a74;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-error {
+            background: #fff5f5;
+            color: #c53030;
+            border: 1px solid #feb2b2;
+        }
+        .alert-success {
+            background: #f0fff4;
+            color: #276749;
+            border: 1px solid #9ae6b4;
+        }
+        .error-msg {
+            color: #e53e3e;
+            font-size: 0.8rem;
+            margin-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="auth-layout">
+    <!-- Left Side -->
+    <div class="auth-left">
+
+        <div class="testimonial-card">
+            <div class="testimonial-text">
+                "The staff at SwastikPharma treated Barnaby like royalty. The digital records made his surgery follow-up so much easier to manage."
+            </div>
+            <div class="testimonial-author">
+                <!-- Using an existing small image for the avatar -->
+                <img src="{% static 'images/banner1.jpg' %}" style="width: 40px; height: 40px; object-fit: cover;" alt="Sarah">
+                <div class="author-info">
+                    <h4>Sarah & Barnaby</h4>
+                    <p>Member since 2022</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Side -->
+    <div class="auth-right">
+        <div class="auth-form-container">
+            <div class="form-logo">
+                <a href="{% url 'home' %}"><img src="{% static 'images/logo.png' %}" alt="Swastik Pharma"></a>
+            </div>
+            <h2 class="form-title">Welcome back</h2>
+            <p class="form-subtitle">Enter your credentials to access your pet's health records.</p>
+            
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {% if field.name == 'password' %}
+                        <a href="#" class="forgot-link">Forgot?</a>
+                        {% endif %}
+                    </div>
+                    
+                    {% if field.name == 'password' %}
+                        <input type="password" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" placeholder="••••••••" required>
+                    {% elif field.name == 'username' or field.name == 'email' %}
+                        <input type="text" name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" placeholder="petparent@example.com" value="{{ field.value|default:'' }}" required>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                    <div class="error-msg">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember this device</label>
+                </div>
+
+                <button type="submit" class="submit-btn">Sign In</button>
+            </form>
+
+            <div class="divider">OR CONTINUE WITH</div>
+
+            <div class="social-btns">
+                <button type="button" class="social-btn">Google</button>
+                <button type="button" class="social-btn">Apple</button>
+            </div>
+
+            <div class="auth-footer">
+                New to SwastikPharma? <a href="{% url 'signup' %}">Create an account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
