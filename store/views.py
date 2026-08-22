@@ -1,10 +1,18 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
+from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Category, Product
 from .forms import UserRegistrationForm, UserLoginForm
 
 # Create your views here.
+@login_required(login_url='login')
+def profile(request):
+    return render(request, 'profile.html')
+
+def cart(request):
+    return render(request, 'cart.html')
+
 def home(request):
     categories = Category.objects.all()
     featured_products = Product.objects.filter(is_featured=True, is_available=True)

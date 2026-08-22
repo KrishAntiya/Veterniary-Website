@@ -1,0 +1,225 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="profile-page-wrapper">
+    <!-- Header Section -->
+    <div class="profile-header-banner">
+        <div class="container profile-header-content">
+            <div class="profile-user-info">
+                <div class="profile-avatar">
+                    <img src="https://ui-avatars.com/api/?name={{ user.FullName }}&background=f0f0f0&color=333&rounded=true&size=100" alt="Avatar">
+                </div>
+                <div class="profile-details">
+                    <h1>{{ user.FullName|default:"Rahul Mehta" }}</h1>
+                    <p class="profile-location">Mumbai, Maharashtra</p>
+                    <div class="profile-badges">
+                        <span class="profile-badge badge-pet-parent"><i class="fa-solid fa-paw"></i> Pet Parent</span>
+                        <span class="profile-badge badge-gold"><i class="fa-solid fa-star"></i> Gold Member</span>
+                        <span class="profile-badge badge-verified"><i class="fa-solid fa-capsules"></i> Rx Verified</span>
+                    </div>
+                </div>
+            </div>
+            <div class="profile-actions">
+                <button class="btn btn-outline">Edit profile</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container profile-main-container">
+        <!-- Stats Row -->
+        <div class="profile-stats-row">
+            <div class="stat-item">
+                <div class="stat-value">34</div>
+                <div class="stat-label">Total Orders</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">3</div>
+                <div class="stat-label">Active Rx</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">480</div>
+                <div class="stat-label">Reward pts</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">2</div>
+                <div class="stat-label">Pets</div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="profile-grid">
+            <!-- Left Column -->
+            <div class="profile-column left-column">
+                
+                <!-- MY PETS -->
+                <div class="profile-section">
+                    <h3 class="section-title">MY PETS</h3>
+                    <div class="pet-list">
+                        <!-- Pet 1 -->
+                        <div class="pet-item">
+                            <div class="pet-avatar" style="background-color: #f7e6d4;">
+                                <i class="fa-solid fa-dog" style="color:#8a6442;"></i>
+                            </div>
+                            <div class="pet-info">
+                                <h4>Bruno</h4>
+                                <p class="pet-meta">Labrador &middot; 4 yrs &middot; 28kg</p>
+                                <p class="pet-status-text text-danger"><i class="fa-solid fa-capsules"></i> Next dose: May 10</p>
+                            </div>
+                            <div class="pet-status-badge">
+                                <span class="badge-status active">Active</span>
+                            </div>
+                        </div>
+                        <!-- Pet 2 -->
+                        <div class="pet-item">
+                            <div class="pet-avatar" style="background-color: #e6e6fa;">
+                                <i class="fa-solid fa-cat" style="color:#ff8c00;"></i>
+                            </div>
+                            <div class="pet-info">
+                                <h4>Luna</h4>
+                                <p class="pet-meta">Persian Cat &middot; 2 yrs &middot; 4kg</p>
+                                <p class="pet-status-text text-success"><i class="fa-solid fa-check-square"></i> No pending doses</p>
+                            </div>
+                            <div class="pet-status-badge">
+                                <span class="badge-status active">Active</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-full btn-light">+ Add pet</button>
+                </div>
+
+                <!-- MEDICINE REMINDERS -->
+                <div class="profile-section">
+                    <h3 class="section-title">MEDICINE REMINDERS</h3>
+                    
+                    <div class="reminder-item highlight">
+                        <div class="reminder-icon"><i class="fa-solid fa-clock" style="color:#d9534f"></i></div>
+                        <div class="reminder-info">
+                            <h4>Doxycycline</h4>
+                            <p>Bruno &middot; Today at 8:00 PM</p>
+                        </div>
+                    </div>
+
+                    <div class="reminder-item" style="margin-top: 15px;">
+                        <div class="reminder-icon"><i class="fa-solid fa-syringe" style="color:#0275d8"></i></div>
+                        <div class="reminder-info">
+                            <h4>Rabies Booster</h4>
+                            <p>Luna &middot; May 20, 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="reminder-item" style="margin-top: 15px;">
+                        <div class="reminder-icon"><i class="fa-solid fa-bug" style="color:#5cb85c"></i></div>
+                        <div class="reminder-info">
+                            <h4>Deworming</h4>
+                            <p>Bruno &middot; Jun 1, 2026</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DELIVERY ADDRESS -->
+                <div class="profile-section">
+                    <h3 class="section-title">DELIVERY ADDRESS</h3>
+                    <div class="address-item" style="margin-bottom: 15px;">
+                        <div class="address-icon"><i class="fa-solid fa-house" style="color:#d9534f;"></i></div>
+                        <div class="address-info">
+                            <h4>Home</h4>
+                            <p>22 Hill Road, Bandra West, Mumbai 400050</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-full btn-light">+ Add address</button>
+                </div>
+
+            </div>
+
+            <!-- Right Column -->
+            <div class="profile-column right-column">
+                
+                <!-- MY PRESCRIPTIONS -->
+                <div class="profile-section">
+                    <h3 class="section-title">MY PRESCRIPTIONS</h3>
+                    
+                    <div class="rx-card valid">
+                        <div class="rx-header">
+                            <h4>Doxycycline 100mg</h4>
+                            <span class="badge-status valid">Valid</span>
+                        </div>
+                        <p class="rx-meta">For Bruno &middot; Dr. Priya Sharma</p>
+                        <p class="rx-expiry">Expires: Jun 10, 2026</p>
+                        <button class="btn btn-primary btn-sm mt-2">Reorder</button>
+                    </div>
+
+                    <div class="rx-card expired mt-3">
+                        <div class="rx-header">
+                            <h4>Frontline Plus</h4>
+                            <span class="badge-status expired">Expired</span>
+                        </div>
+                        <p class="rx-meta">For Bruno &middot; Dr. Priya Sharma</p>
+                        <p class="rx-expiry">Expires: Apr 01, 2026</p>
+                    </div>
+
+                    <button class="btn btn-full btn-light mt-3">Upload new Rx</button>
+                </div>
+
+                <!-- RECENT MEDICINE ORDERS -->
+                <div class="profile-section">
+                    <h3 class="section-title">RECENT MEDICINE ORDERS</h3>
+                    
+                    <div class="order-list">
+                        <div class="order-item">
+                            <div class="order-info">
+                                <h4>Doxycycline 100mg</h4>
+                                <p>Apr 28 &middot; ₹320 &middot; Bruno</p>
+                            </div>
+                            <div class="order-status">
+                                <span class="badge-status delivered">Delivered</span>
+                            </div>
+                        </div>
+
+                        <div class="order-item">
+                            <div class="order-info">
+                                <h4>Heartgard Plus</h4>
+                                <p>Apr 20 &middot; ₹850 &middot; Bruno</p>
+                            </div>
+                            <div class="order-status">
+                                <span class="badge-status shipped">Shipped</span>
+                            </div>
+                        </div>
+
+                        <div class="order-item">
+                            <div class="order-info">
+                                <h4>Feliway Spray</h4>
+                                <p>Apr 12 &middot; ₹540 &middot; Luna</p>
+                            </div>
+                            <div class="order-status">
+                                <span class="badge-status delivered">Delivered</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-full btn-light mt-3">View all orders &rarr;</button>
+                </div>
+
+                <!-- MY ASSIGNED VET -->
+                <div class="profile-section">
+                    <h3 class="section-title">MY ASSIGNED VET</h3>
+                    
+                    <div class="vet-card">
+                        <div class="vet-avatar">
+                            <i class="fa-solid fa-user-doctor" style="color:var(--primary-green); font-size:30px;"></i>
+                        </div>
+                        <div class="vet-info">
+                            <h4>Dr. Priya Sharma</h4>
+                            <p>PawsFirst Clinic, Bandra</p>
+                            <p class="vet-status text-success"><i class="fa-solid fa-check-square"></i> Prescriptions linked</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-full btn-light mt-3">Change vet</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

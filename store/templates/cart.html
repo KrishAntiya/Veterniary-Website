@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="cart-page-wrapper">
+    <div class="container cart-main-container">
+        <h1 class="cart-page-title">Your Shopping Cart</h1>
+        
+        <div class="cart-grid">
+            <!-- Left Column: Cart Items -->
+            <div class="cart-items-column">
+                
+                <!-- Cart Item 1 -->
+                <div class="cart-item-card">
+                    <div class="cart-item-image">
+                        <!-- Placeholder for product image -->
+                        <div class="placeholder-img">
+                            <i class="fa-solid fa-pills" style="color:var(--primary-green); font-size:24px;"></i>
+                        </div>
+                    </div>
+                    <div class="cart-item-details">
+                        <h4>Doxycycline 100mg</h4>
+                        <p class="item-meta">Strips of 10 tablets &middot; For Dogs</p>
+                        <div class="item-price">
+                            <span class="current-price">₹320</span>
+                            <span class="original-price">₹400</span>
+                            <span class="discount-badge">20% OFF</span>
+                        </div>
+                    </div>
+                    <div class="cart-item-actions">
+                        <div class="qty-selector">
+                            <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
+                            <input type="text" value="1" class="qty-input" readonly>
+                            <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        <button class="remove-btn"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                    </div>
+                </div>
+
+                <!-- Cart Item 2 -->
+                <div class="cart-item-card">
+                    <div class="cart-item-image">
+                        <div class="placeholder-img">
+                            <i class="fa-solid fa-pump-medical" style="color:var(--primary-green); font-size:24px;"></i>
+                        </div>
+                    </div>
+                    <div class="cart-item-details">
+                        <h4>Feliway Spray 60ml</h4>
+                        <p class="item-meta">Calming spray &middot; For Cats</p>
+                        <div class="item-price">
+                            <span class="current-price">₹540</span>
+                        </div>
+                    </div>
+                    <div class="cart-item-actions">
+                        <div class="qty-selector">
+                            <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
+                            <input type="text" value="2" class="qty-input" readonly>
+                            <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                        <button class="remove-btn"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                    </div>
+                </div>
+                
+                <a href="/" class="continue-shopping"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
+            </div>
+
+            <!-- Right Column: Order Summary -->
+            <div class="cart-summary-column">
+                <div class="summary-card">
+                    <h3>Order Summary</h3>
+                    
+                    <div class="summary-row">
+                        <span>Items (3)</span>
+                        <span>₹1,400</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Discount</span>
+                        <span class="text-success">- ₹80</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Estimated Tax (GST)</span>
+                        <span>₹120</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery</span>
+                        <span class="text-success">Free</span>
+                    </div>
+                    
+                    <div class="summary-divider"></div>
+                    
+                    <div class="summary-row grand-total">
+                        <span>Total Amount</span>
+                        <span>₹1,440</span>
+                    </div>
+                    
+                    <button class="btn-checkout">Proceed to Checkout</button>
+                    
+                    <div class="trust-badges mt-3">
+                        <div class="trust-badge">
+                            <i class="fa-solid fa-lock text-success"></i>
+                            <span>Secure Checkout</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fa-solid fa-rotate-left text-success"></i>
+                            <span>Easy Returns</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
