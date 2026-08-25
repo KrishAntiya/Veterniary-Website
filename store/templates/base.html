@@ -95,7 +95,7 @@
                 <div class="action-item" style="cursor:pointer;" onclick="window.location.href='{% url 'cart' %}'">
                     <div class="action-icon">
                         <i class="fa-solid fa-cart-shopping"></i>
-                        <span class="cart-count">0</span>
+                        <span id="cart-count" class="cart-count">{{ cart_item_count|default:"0" }}</span>
                     </div>
                     <div class="action-text">
                         <span>My Cart</span>

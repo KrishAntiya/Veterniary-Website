@@ -10,56 +10,49 @@
             <!-- Left Column: Cart Items -->
             <div class="cart-items-column">
                 
-                <!-- Cart Item 1 -->
+                {% for item in items %}
                 <div class="cart-item-card">
                     <div class="cart-item-image">
-                        <!-- Placeholder for product image -->
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
+                        {% else %}
                         <div class="placeholder-img">
                             <i class="fa-solid fa-pills" style="color:var(--primary-green); font-size:24px;"></i>
                         </div>
+                        {% endif %}
                     </div>
                     <div class="cart-item-details">
-                        <h4>Doxycycline 100mg</h4>
-                        <p class="item-meta">Strips of 10 tablets &middot; For Dogs</p>
+                        <h4>{{ item.product.name }}</h4>
+                        <p class="item-meta">{{ item.product.category.name }}</p>
                         <div class="item-price">
-                            <span class="current-price">₹320</span>
-                            <span class="original-price">₹400</span>
-                            <span class="discount-badge">20% OFF</span>
+                            <span class="current-price">₹{{ item.product.price|floatformat:"0" }}</span>
+                            {% if item.product.old_price %}
+                            <span class="original-price">₹{{ item.product.old_price|floatformat:"0" }}</span>
+                            {% endif %}
                         </div>
                     </div>
                     <div class="cart-item-actions">
-                        <div class="qty-selector">
-                            <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                            <input type="text" value="1" class="qty-input" readonly>
-                            <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                        <button class="remove-btn"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                        <form hx-post="{% url 'update_cart' item.id %}" hx-target="body" style="margin:0; display:inline-block;">
+                            {% csrf_token %}
+                            <div class="qty-selector">
+                                <button type="submit" name="action" value="minus" class="qty-btn minus" {% if item.quantity <= 1 %}disabled{% endif %}><i class="fa-solid fa-minus"></i></button>
+                                <input type="text" value="{{ item.quantity }}" class="qty-input" readonly>
+                                <button type="submit" name="action" value="plus" class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </form>
+                        <form hx-post="{% url 'remove_from_cart' item.id %}" hx-target="body" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="remove-btn"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                        </form>
                     </div>
                 </div>
-
-                <!-- Cart Item 2 -->
-                <div class="cart-item-card">
-                    <div class="cart-item-image">
-                        <div class="placeholder-img">
-                            <i class="fa-solid fa-pump-medical" style="color:var(--primary-green); font-size:24px;"></i>
-                        </div>
-                    </div>
-                    <div class="cart-item-details">
-                        <h4>Feliway Spray 60ml</h4>
-                        <p class="item-meta">Calming spray &middot; For Cats</p>
-                        <div class="item-price">
-                            <span class="current-price">₹540</span>
-                        </div>
-                    </div>
-                    <div class="cart-item-actions">
-                        <div class="qty-selector">
-                            <button class="qty-btn minus"><i class="fa-solid fa-minus"></i></button>
-                            <input type="text" value="2" class="qty-input" readonly>
-                            <button class="qty-btn plus"><i class="fa-solid fa-plus"></i></button>
-                        </div>
-                        <button class="remove-btn"><i class="fa-regular fa-trash-can"></i> Remove</button>
-                    </div>
+                {% empty %}
+                <div style="text-align:center; padding: 40px;">
+                    <i class="fa-solid fa-cart-arrow-down fa-3x" style="color:#ccc; margin-bottom:15px;"></i>
+                    <h3>Your cart is empty</h3>
+                    <p>Looks like you haven't added anything to your cart yet.</p>
                 </div>
+                {% endfor %}
                 
                 <a href="/" class="continue-shopping"><i class="fa-solid fa-arrow-left"></i> Continue Shopping</a>
             </div>
@@ -70,27 +63,15 @@
                     <h3>Order Summary</h3>
                     
                     <div class="summary-row">
-                        <span>Items (3)</span>
-                        <span>₹1,400</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>Discount</span>
-                        <span class="text-success">- ₹80</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>Estimated Tax (GST)</span>
-                        <span>₹120</span>
-                    </div>
-                    <div class="summary-row">
-                        <span>Delivery</span>
-                        <span class="text-success">Free</span>
+                        <span>Items ({{ cart_item_count|default:"0" }})</span>
+                        <span>₹{{ total_amount|floatformat:"0" }}</span>
                     </div>
                     
                     <div class="summary-divider"></div>
                     
                     <div class="summary-row grand-total">
                         <span>Total Amount</span>
-                        <span>₹1,440</span>
+                        <span>₹{{ total_amount|floatformat:"0" }}</span>
                     </div>
                     
                     <button class="btn-checkout">Proceed to Checkout</button>

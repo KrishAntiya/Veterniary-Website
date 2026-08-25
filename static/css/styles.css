@@ -610,8 +610,8 @@ ul {
 }
 
 .product-card {
-    min-width: 180px;
-    width: 180px;
+    min-width: 230px;
+    width: 230px;
     flex: 0 0 auto;
     scroll-snap-align: start;
     background: var(--white);

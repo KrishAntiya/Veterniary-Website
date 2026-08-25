@@ -64,6 +64,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'store.context_processors.cart_context',
             ],
         },
     },
@@ -79,7 +80,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'mssql',
         'NAME': 'SwastikPharma',
-        'HOST': 'KRISH\\SQLEXPRESS',
+        'HOST': '.\SQLEXPRESS',
         'USER': 'swastik',
         'PASSWORD': 'swastik123',
         'OPTIONS': {

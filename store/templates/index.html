@@ -109,8 +109,19 @@
                             </div>
                             <span>({{ product.reviews_count }})</span>
                         </div>
-                        <button class="btn btn-primary btn-block">Add to Cart <i class="fa-solid fa-cart-plus"
-                                style="margin-left:5px;"></i></button>
+                        <form hx-post="{% url 'add_to_cart' product.id %}" hx-target="#cart-count" hx-swap="outerHTML">
+                            {% csrf_token %}
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; height: 46px;">
+                                <div style="flex: 0 0 35%; height: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid #E5E7EB; border-radius: 8px; background: #fff; overflow: hidden;">
+                                    <button type="button" onclick="var inp = this.nextElementSibling; inp.value = Math.max(1, parseInt(inp.value || 0) - 1);" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&minus;</button>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" name="quantity" value="1" onchange="if(isNaN(this.value) || this.value < 1) this.value = 1;" style="width: 36%; height: 100%; text-align: center; border: none; outline: none; font-weight: 600; font-size: 15px; color: #333; padding: 0;">
+                                    <button type="button" onclick="var inp = this.previousElementSibling; inp.value = parseInt(inp.value || 0) + 1;" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&plus;</button>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="flex: 1; height: 100%; min-height: unset; margin: 0; background-color: #0F7A3D; border-color: #0F7A3D; border-radius: 8px; font-weight: 600; font-size: 14px; padding: 0 10px; display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap;" onclick="let btn = this; let oldHtml = btn.innerHTML; btn.innerHTML = 'Added! <i class=\'fa-solid fa-check\'></i>'; setTimeout(() => { btn.innerHTML = oldHtml; }, 1500);">
+                                    Add to Cart <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
                 {% empty %}
@@ -132,4 +143,227 @@
         </div>
     </div>
 </section>
+
+<!-- New Arrivals Section -->
+<section class="section new-arrivals-grid-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>New Arrivals</h2>
+            <a href="#" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="products-carousel-container" style="position: relative;">
+            <div class="products-grid" id="new-arrivals-grid">
+                {% for product in new_arrivals %}
+                <div class="product-card">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div
+                            style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);">
+                            <i class="fa-solid fa-image fa-3x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price|floatformat:"0" }}</span>
+                            {% if product.old_price %}
+                            <span class="old-price">₹{{ product.old_price|floatformat:"0" }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating">
+                            <div class="stars" style="font-size:11px;">
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                            </div>
+                            <span>({{ product.reviews_count }})</span>
+                        </div>
+                        <form hx-post="{% url 'add_to_cart' product.id %}" hx-target="#cart-count" hx-swap="outerHTML">
+                            {% csrf_token %}
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; height: 46px;">
+                                <div style="flex: 0 0 35%; height: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid #E5E7EB; border-radius: 8px; background: #fff; overflow: hidden;">
+                                    <button type="button" onclick="var inp = this.nextElementSibling; inp.value = Math.max(1, parseInt(inp.value || 0) - 1);" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&minus;</button>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" name="quantity" value="1" onchange="if(isNaN(this.value) || this.value < 1) this.value = 1;" style="width: 36%; height: 100%; text-align: center; border: none; outline: none; font-weight: 600; font-size: 15px; color: #333; padding: 0;">
+                                    <button type="button" onclick="var inp = this.previousElementSibling; inp.value = parseInt(inp.value || 0) + 1;" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&plus;</button>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="flex: 1; height: 100%; min-height: unset; margin: 0; background-color: #0F7A3D; border-color: #0F7A3D; border-radius: 8px; font-weight: 600; font-size: 14px; padding: 0 10px; display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap;" onclick="let btn = this; let oldHtml = btn.innerHTML; btn.innerHTML = 'Added! <i class=\'fa-solid fa-check\'></i>'; setTimeout(() => { btn.innerHTML = oldHtml; }, 1500);">
+                                    Add to Cart <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No new arrivals found yet.</p>
+                {% endfor %}
+            </div>
+            {% if new_arrivals %}
+            <button class="scroll-btn scroll-left"
+                onclick="document.getElementById('new-arrivals-grid').scrollBy({left: -250, behavior: 'smooth'})"
+                aria-label="Scroll Left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="scroll-btn scroll-right"
+                onclick="document.getElementById('new-arrivals-grid').scrollBy({left: 250, behavior: 'smooth'})"
+                aria-label="Scroll Right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+<section class="section best-sellers-grid-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Best Sellers</h2>
+            <a href="#" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="products-carousel-container" style="position: relative;">
+            <div class="products-grid" id="best-sellers-grid">
+                {% for product in best_sellers %}
+                <div class="product-card">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div
+                            style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);">
+                            <i class="fa-solid fa-image fa-3x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price|floatformat:"0" }}</span>
+                            {% if product.old_price %}
+                            <span class="old-price">₹{{ product.old_price|floatformat:"0" }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating">
+                            <div class="stars" style="font-size:11px;">
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                            </div>
+                            <span>({{ product.reviews_count }})</span>
+                        </div>
+                        <form hx-post="{% url 'add_to_cart' product.id %}" hx-target="#cart-count" hx-swap="outerHTML">
+                            {% csrf_token %}
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; height: 46px;">
+                                <div style="flex: 0 0 35%; height: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid #E5E7EB; border-radius: 8px; background: #fff; overflow: hidden;">
+                                    <button type="button" onclick="var inp = this.nextElementSibling; inp.value = Math.max(1, parseInt(inp.value || 0) - 1);" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&minus;</button>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" name="quantity" value="1" onchange="if(isNaN(this.value) || this.value < 1) this.value = 1;" style="width: 36%; height: 100%; text-align: center; border: none; outline: none; font-weight: 600; font-size: 15px; color: #333; padding: 0;">
+                                    <button type="button" onclick="var inp = this.previousElementSibling; inp.value = parseInt(inp.value || 0) + 1;" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&plus;</button>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="flex: 1; height: 100%; min-height: unset; margin: 0; background-color: #0F7A3D; border-color: #0F7A3D; border-radius: 8px; font-weight: 600; font-size: 14px; padding: 0 10px; display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap;" onclick="let btn = this; let oldHtml = btn.innerHTML; btn.innerHTML = 'Added! <i class=\'fa-solid fa-check\'></i>'; setTimeout(() => { btn.innerHTML = oldHtml; }, 1500);">
+                                    Add to Cart <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No best sellers found yet.</p>
+                {% endfor %}
+            </div>
+            {% if best_sellers %}
+            <button class="scroll-btn scroll-left"
+                onclick="document.getElementById('best-sellers-grid').scrollBy({left: -250, behavior: 'smooth'})"
+                aria-label="Scroll Left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="scroll-btn scroll-right"
+                onclick="document.getElementById('best-sellers-grid').scrollBy({left: 250, behavior: 'smooth'})"
+                aria-label="Scroll Right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Deals & Offers Section -->
+<section class="section deals-grid-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Deals & Offers</h2>
+            <a href="#" class="view-all">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="products-carousel-container" style="position: relative;">
+            <div class="products-grid" id="deals-grid">
+                {% for product in deals %}
+                <div class="product-card">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div
+                            style="height: 100px; display:flex; align-items:center; justify-content:center; color:var(--border-color);">
+                            <i class="fa-solid fa-image fa-3x"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price|floatformat:"0" }}</span>
+                            {% if product.old_price %}
+                            <span class="old-price">₹{{ product.old_price|floatformat:"0" }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-rating">
+                            <div class="stars" style="font-size:11px;">
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                            </div>
+                            <span>({{ product.reviews_count }})</span>
+                        </div>
+                        <form hx-post="{% url 'add_to_cart' product.id %}" hx-target="#cart-count" hx-swap="outerHTML">
+                            {% csrf_token %}
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:10px; height: 46px;">
+                                <div style="flex: 0 0 35%; height: 100%; display: flex; align-items: center; justify-content: space-between; border: 1px solid #E5E7EB; border-radius: 8px; background: #fff; overflow: hidden;">
+                                    <button type="button" onclick="var inp = this.nextElementSibling; inp.value = Math.max(1, parseInt(inp.value || 0) - 1);" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&minus;</button>
+                                    <input type="text" inputmode="numeric" pattern="[0-9]*" name="quantity" value="1" onchange="if(isNaN(this.value) || this.value < 1) this.value = 1;" style="width: 36%; height: 100%; text-align: center; border: none; outline: none; font-weight: 600; font-size: 15px; color: #333; padding: 0;">
+                                    <button type="button" onclick="var inp = this.previousElementSibling; inp.value = parseInt(inp.value || 0) + 1;" style="width: 32%; height: 100%; background: transparent; border: none; cursor: pointer; font-size: 18px; font-weight: 600; color: #333; display: flex; align-items: center; justify-content: center; padding: 0;">&plus;</button>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="flex: 1; height: 100%; min-height: unset; margin: 0; background-color: #0F7A3D; border-color: #0F7A3D; border-radius: 8px; font-weight: 600; font-size: 14px; padding: 0 10px; display: flex; justify-content: center; align-items: center; gap: 6px; white-space: nowrap;" onclick="let btn = this; let oldHtml = btn.innerHTML; btn.innerHTML = 'Added! <i class=\'fa-solid fa-check\'></i>'; setTimeout(() => { btn.innerHTML = oldHtml; }, 1500);">
+                                    Add to Cart <i class="fa-solid fa-cart-plus"></i>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                {% empty %}
+                <p>No deals & offers found yet.</p>
+                {% endfor %}
+            </div>
+            {% if deals %}
+            <button class="scroll-btn scroll-left"
+                onclick="document.getElementById('deals-grid').scrollBy({left: -250, behavior: 'smooth'})"
+                aria-label="Scroll Left">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="scroll-btn scroll-right"
+                onclick="document.getElementById('deals-grid').scrollBy({left: 250, behavior: 'smooth'})"
+                aria-label="Scroll Right">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
 {% endblock content %}
