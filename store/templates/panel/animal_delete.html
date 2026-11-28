@@ -1,0 +1,25 @@
+{% extends 'panel/base.html' %}
+{% block title %}Delete animal{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>Delete “{{ animal.name }}”?</h1>
+        <p>{% if product_count %}{{ product_count }} product{{ product_count|pluralize }} {{ product_count|pluralize:"is,are" }} tagged with this animal.{% else %}No products are tagged with this animal.{% endif %}</p>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'panel_animals' %}">Back to animals</a>
+</div>
+
+<div class="card card-pad form">
+    <p class="help" style="margin-bottom: 4px;">The animal's tile disappears from the home page and the menu.</p>
+    {% if product_count %}
+    <p class="help">The products are <strong>not</strong> deleted. They only lose the “{{ animal.name }}” tag and stay on the site under their other animals and their product category.</p>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this animal?');"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete animal</button>
+            <a class="btn btn-ghost" href="{% url 'panel_animals' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

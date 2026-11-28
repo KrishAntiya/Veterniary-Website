@@ -8,7 +8,7 @@
     <title>VetCare | Trusted Veterinary Medicines</title>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=10">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=17">
 
     <!-- HTMX for dynamic interactions (Phase 4) -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
@@ -42,7 +42,7 @@
         <div class="container navbar">
             <!-- Logo -->
             <a href="/" class="logo">
-                <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" style="height: 60px;">
+                <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" class="logo-img">
                 <div class="logo-text">
                     <span class="logo-title">SwastikPharma</span>
                     <span class="logo-subtitle">Veterinary Pharma</span>
@@ -57,22 +57,16 @@
                     <div class="category-menu-content">
                         <div class="menu-section">
                             <h4><i class="fa-solid fa-paw" style="color:var(--text-dark);"></i> By Animal</h4>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-cow"></i> Cattle & Dairy</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-dog"></i> Dogs & Puppies</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-cat"></i> Cats & Kittens</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-kiwi-bird"></i> Poultry / Birds</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-horse"></i> Equine / Horses</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-fish"></i> Aqua / Fish</a>
+                            {% for a in nav_animals %}
+                            <a href="{% url 'animal' a.slug %}"><i class="fa-solid {{ a.icon }}"></i> {{ a.name }}</a>
+                            {% endfor %}
                         </div>
                         <div class="menu-section">
                             <h4><i class="fa-solid fa-box-open" style="color:var(--text-dark);"></i> By Product Type
                             </h4>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-pills"></i> Feed Supplements</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-syringe"></i> Vaccines & Injections</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-pump-medical"></i> Tick & Flea Control</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-bugs"></i> Dewormers</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-stethoscope"></i> Clinical Equipment</a>
-                            <a href="{% url 'category' %}"><i class="fa-solid fa-spray-can"></i> Wound Care</a>
+                            {% for c in nav_categories %}
+                            <a href="{% url 'category_detail' c.slug %}"><i class="fa-solid fa-capsules"></i> {{ c.name }}</a>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
@@ -82,21 +76,43 @@
 
             <!-- User Actions -->
             <div class="header-actions">
-                <div class="action-item">
-                    <div class="action-icon"><i class="fa-regular fa-user"></i></div>
-                    <div class="action-text">
-                        {% if user.is_authenticated %}
-                        <span>Welcome, {{ user.FullName }}</span>
-                        <strong><a href="{% url 'profile' %}" style="text-decoration:none; color:inherit;">My
-                                Profile</a> | <a href="{% url 'logout' %}"
-                                style="text-decoration:none; color:inherit;">Logout</a></strong>
-                        {% else %}
-                        <span><a href="{% url 'login' %}" style="text-decoration:none; color:inherit;">Login</a> / <a
-                                href="{% url 'signup' %}" style="text-decoration:none; color:inherit;">Signup</a></span>
-                        <strong>My Account</strong>
+                {% if user.is_authenticated %}
+                <div class="account-menu" data-account-menu>
+                    <button type="button" class="account-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="account-dropdown">
+                        <span class="account-avatar" aria-hidden="true">{{ user.initials }}</span>
+                        <span class="account-label">
+                            <span class="account-hello">Hello,</span>
+                            <strong>{{ user.first_name }}</strong>
+                        </span>
+                        <i class="fa-solid fa-chevron-down account-caret" aria-hidden="true"></i>
+                    </button>
+                    <div class="account-dropdown" id="account-dropdown" hidden>
+                        <div class="account-head">
+                            <strong>{{ user.FullName }}</strong>
+                            <span>{{ user.Email }}</span>
+                        </div>
+                        <a href="{% url 'profile' %}" class="account-link"><i class="fa-regular fa-user" aria-hidden="true"></i> My Profile</a>
+                        <a href="{% url 'cart' %}" class="account-link"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> My Cart</a>
+                        <a href="{% url 'wishlist' %}" class="account-link"><i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist</a>
+                        {% if user.is_admin %}
+                        <a href="{% url 'panel_dashboard' %}" class="account-link"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Admin panel</a>
                         {% endif %}
+                        <form method="post" action="{% url 'logout' %}" class="account-logout">
+                            {% csrf_token %}
+                            <button type="submit" class="account-link danger"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout</button>
+                        </form>
                     </div>
                 </div>
+                {% else %}
+                {# The whole item is one link to login, so the icon works on phones too. #}
+                <a href="{% url 'login' %}" class="action-item account-login" aria-label="Login or sign up">
+                    <div class="action-icon"><i class="fa-regular fa-user" aria-hidden="true"></i></div>
+                    <div class="action-text">
+                        <span>Login / Signup</span>
+                        <strong>My Account</strong>
+                    </div>
+                </a>
+                {% endif %}
                 <div class="action-item" style="cursor:pointer;" onclick="window.location.href='{% url 'wishlist' %}'">
                     <div class="action-icon">
                         <i class="fa-regular fa-heart"></i>
@@ -160,7 +176,7 @@
             <div class="container">
                 <div class="footer-col">
                     <a href="/" class="logo" style="margin-bottom:15px; display:inline-flex;">
-                        <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" style="height: 60px;">
+                        <img src="{% static 'images/logo.png' %}?v=2" alt="Swastik Pharma" class="logo-img">
                         <div class="logo-text">
                             <span class="logo-title">SwastikPharma</span>
                             <span class="logo-subtitle">Veterinary Pharma</span>
@@ -218,6 +234,55 @@
             </div>
         </div>
     </footer>
+
+    <script>
+    // Quantity steppers (product cards): − / + buttons, value kept within min..max.
+    (function () {
+        function clamp(input) {
+            var min = +input.min || 1, max = +input.max || 99;
+            var v = parseInt(input.value, 10);
+            if (isNaN(v) || v < min) v = min;
+            if (v > max) v = max;
+            input.value = v;
+            var box = input.closest('[data-qty]');
+            box.querySelector('[data-step="-1"]').disabled = v <= min;
+            box.querySelector('[data-step="1"]').disabled = v >= max;
+        }
+        document.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-qty] [data-step]');
+            if (!btn) return;
+            var input = btn.closest('[data-qty]').querySelector('input');
+            input.value = (parseInt(input.value, 10) || 1) + (+btn.dataset.step);
+            clamp(input);
+        });
+        document.addEventListener('change', function (e) {
+            if (e.target.matches('[data-qty] input')) clamp(e.target);
+        });
+        document.querySelectorAll('[data-qty] input').forEach(clamp);
+    })();
+
+    // Account dropdown: open/close on click, close on outside click or Esc.
+    (function () {
+        var menu = document.querySelector('[data-account-menu]');
+        if (!menu) return;
+        var trigger = menu.querySelector('.account-trigger');
+        var panel = menu.querySelector('.account-dropdown');
+        function setOpen(open) {
+            panel.hidden = !open;
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            menu.classList.toggle('open', open);
+        }
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(panel.hidden);
+            if (!panel.hidden) { var first = panel.querySelector('a, button'); if (first) first.focus(); }
+        });
+        document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setOpen(false); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) { setOpen(false); trigger.focus(); }
+        });
+    })();
+    </script>
 </body>
 
 </html>

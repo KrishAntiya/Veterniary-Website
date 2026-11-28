@@ -1,0 +1,61 @@
+{% extends 'panel/base.html' %}
+{% block title %}Delete category{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>Delete “{{ category.name }}”?</h1>
+        <p>{% if product_count %}This category has {{ product_count }} product{{ product_count|pluralize }}.{% else %}This category has no products.{% endif %}</p>
+    </div>
+    <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Back to product categories</a>
+</div>
+
+<div class="card card-pad form">
+    {% if error %}<div class="flash error" role="alert">{{ error }}</div>{% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {% if product_count %}
+        <fieldset class="choice-list">
+            <legend>What should happen to its {{ product_count }} product{{ product_count|pluralize }}?</legend>
+
+            <label class="choice">
+                <input type="radio" name="action" value="move" checked>
+                <span>
+                    <strong>Move them to another category</strong>
+                    <span class="help">The products stay on the site.</span>
+                    <select name="move_to" aria-label="Category to move the products to">
+                        <option value="">Choose a category</option>
+                        {% for id, name in others %}
+                        <option value="{{ id }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </span>
+            </label>
+
+            <label class="choice">
+                <input type="radio" name="action" value="uncategorize">
+                <span>
+                    <strong>Leave them without a category</strong>
+                    <span class="help">The products stay on the site under their animals. You can give them a category later from the Products page (filter: No category).</span>
+                </span>
+            </label>
+
+            <label class="choice danger">
+                <input type="radio" name="action" value="delete_products">
+                <span>
+                    <strong>Delete the products too</strong>
+                    <span class="help">All {{ product_count }} product{{ product_count|pluralize }} are deleted permanently and removed from customers' carts. This can't be undone.</span>
+                </span>
+            </label>
+        </fieldset>
+        {% else %}
+        <p class="help">The category will be removed permanently.</p>
+        {% endif %}
+
+        <div class="form-actions">
+            <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this category? This cannot be undone.');"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete category</button>
+            <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

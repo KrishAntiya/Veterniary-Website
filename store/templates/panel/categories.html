@@ -1,0 +1,37 @@
+{% extends 'panel/base.html' %}
+{% block title %}Product categories{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>Product categories</h1>
+        <p>{{ categories|length }} categor{{ categories|length|pluralize:"y,ies" }}.</p>
+    </div>
+    <a class="btn" href="{% url 'panel_category_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add category</a>
+</div>
+
+<div class="card">
+    {% if categories %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th></th><th>Name</th><th>Slug</th><th>Products</th><th><span hidden>Actions</span></th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+                <tr>
+                    <td>{% if c.image_url %}<img class="thumb" src="{{ c.image_url }}" alt="">{% else %}<span class="thumb empty" title="No image"><i class="fa-regular fa-image" aria-hidden="true"></i></span>{% endif %}</td>
+                    <td><a href="{% url 'panel_category_edit' c.id %}">{{ c.name }}</a></td>
+                    <td>{{ c.slug }}</td>
+                    <td class="num"><a href="{% url 'panel_products' %}?category={{ c.id }}">{{ c.product_count }}</a></td>
+                    <td class="actions">
+                        <a class="btn btn-ghost btn-sm" href="{% url 'panel_category_edit' c.id %}">Edit</a>
+                        <a class="btn btn-danger btn-sm" href="{% url 'panel_category_delete' c.id %}">Delete</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No categories yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

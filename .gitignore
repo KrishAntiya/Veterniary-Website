@@ -30,3 +30,6 @@ db.sqlite3-journal
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Daily log files
+logs/

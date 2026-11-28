@@ -1,33 +1,33 @@
+"""Give animals (home page tiles) an image from media/categories/ by keyword."""
 import os
+
 import django
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'vetcare_project.settings')
 django.setup()
 
-from store.models import Category
+from store import db
+
+# (keywords in the animal name, image path under media/)
+RULES = [
+    (('cattle', 'dairy', 'cow'), 'categories/Cattle.png'),
+    (('dog', 'puppies'), 'categories/Dog.png'),
+    (('cat', 'kittens'), 'categories/cat.png'),
+    (('poultry', 'bird'), 'categories/poultry.png'),
+    (('fish', 'aqua'), 'categories/Fish.png'),
+    (('horse', 'equine'), 'categories/Horse.png'),
+]
+
 
 def update_images():
-    categories = Category.objects.all()
-    
-    for category in categories:
-        name_lower = category.name.lower()
-        if 'cattle' in name_lower or 'dairy' in name_lower:
-            category.image = 'categories/Cattle.png'
-        elif 'dog' in name_lower or 'puppies' in name_lower:
-            category.image = 'categories/Dog.png'
-        elif 'cat' in name_lower or 'kittens' in name_lower:
-            category.image = 'categories/cat.png'
-        elif 'poultry' in name_lower or 'bird' in name_lower:
-            category.image = 'categories/poultry.png'
-        elif 'fish' in name_lower or 'aqua' in name_lower:
-            category.image = 'categories/Fish.png'
-        elif 'horse' in name_lower or 'equine' in name_lower:
-            category.image = 'categories/Horse.png'
-        else:
+    for animal in db.query("SELECT id, name FROM store_animal WHERE image IS NULL OR image = ''"):
+        name_lower = animal['name'].lower()
+        image = next((img for words, img in RULES if any(w in name_lower for w in words)), None)
+        if image is None:
             continue
-            
-        category.save()
-        print(f"Updated image for category: {category.name} -> {category.image}")
+        db.execute("UPDATE store_animal SET image = %s WHERE id = %s", [image, animal['id']])
+        print(f"Updated image for animal: {animal['name']} -> {image}")
+
 
 if __name__ == '__main__':
     update_images()

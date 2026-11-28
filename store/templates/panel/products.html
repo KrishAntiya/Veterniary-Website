@@ -1,0 +1,77 @@
+{% extends 'panel/base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>Products</h1>
+        <p>{{ total }} product{{ total|pluralize }}{% if filter_query %} match{{ total|pluralize:"es," }} your filter{% endif %}.</p>
+    </div>
+    <a class="btn" href="{% url 'panel_product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add product</a>
+</div>
+
+<form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name" aria-label="Search products by name">
+    <select name="animal" aria-label="Filter by animal">
+        <option value="">All animals</option>
+        {% for id, name in animals %}
+        <option value="{{ id }}" {% if id == animal_id %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+        <option value="none" {% if animal_id == 'none' %}selected{% endif %}>— No animal —</option>
+    </select>
+    <select name="category" aria-label="Filter by product category">
+        <option value="">All product categories</option>
+        {% for id, name in categories %}
+        <option value="{{ id }}" {% if id == category_id %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+        <option value="none" {% if category_id == 'none' %}selected{% endif %}>— No category —</option>
+    </select>
+    <button class="btn btn-ghost" type="submit">Filter</button>
+    {% if filter_query %}<a class="btn btn-ghost" href="{% url 'panel_products' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+    {% if products %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th></th><th>Name</th><th>Animals</th><th>Category</th><th>Price</th><th>Status</th><th><span hidden>Actions</span></th></tr>
+            </thead>
+            <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>{% if p.image_url %}<img class="thumb" src="{{ p.image_url }}" alt="">{% else %}<span class="thumb empty" title="No photo"><i class="fa-regular fa-image" aria-hidden="true"></i></span>{% endif %}</td>
+                    <td><a href="{% url 'panel_product_edit' p.id %}">{{ p.name }}</a>
+                        {% if p.is_featured %}<span class="tag">Featured</span>{% endif %}
+                        {% if p.is_bestseller %}<span class="tag">Best seller</span>{% endif %}
+                    </td>
+                    <td>{% if p.animal_names %}{{ p.animal_names }}{% else %}<span class="tag off">None</span>{% endif %}</td>
+                    <td>{% if p.category_name %}{{ p.category_name }}{% else %}<span class="tag off">None</span>{% endif %}</td>
+                    <td class="num">₹{{ p.price|floatformat:"-2" }}{% if p.old_price and p.old_price > p.price %}<br><span class="strike">₹{{ p.old_price|floatformat:"-2" }}</span>{% endif %}</td>
+                    <td>{% if p.is_available %}<span class="tag on">Visible</span>{% else %}<span class="tag off">Hidden</span>{% endif %}</td>
+                    <td class="actions">
+                        <form class="inline" method="post" action="{% url 'panel_product_toggle' p.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button class="btn btn-ghost btn-sm" type="submit">{% if p.is_available %}Hide{% else %}Show{% endif %}</button>
+                        </form>
+                        <a class="btn btn-ghost btn-sm" href="{% url 'panel_product_edit' p.id %}">Edit</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if pages > 1 %}
+    <div class="pager">
+        <span>Page {{ page }} of {{ pages }}</span>
+        <span>
+            {% if page > 1 %}<a class="btn btn-ghost btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page|add:'-1' }}">Previous</a>{% endif %}
+            {% if page < pages %}<a class="btn btn-ghost btn-sm" href="?{% if filter_query %}{{ filter_query }}&{% endif %}page={{ page|add:'1' }}">Next</a>{% endif %}
+        </span>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">No products found.</div>
+    {% endif %}
+</div>
+{% endblock %}

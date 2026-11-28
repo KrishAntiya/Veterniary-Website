@@ -1,0 +1,40 @@
+{% extends 'panel/base.html' %}
+{% block title %}{% if category %}Edit category{% else %}Add category{% endif %}{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>{% if category %}Edit category{% else %}Add category{% endif %}</h1>
+        {% if category %}<p>{{ category.name }}</p>{% endif %}
+    </div>
+    <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Back to product categories</a>
+</div>
+
+<div class="card card-pad form">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="form-grid">
+            {% include 'panel/_field.html' with field=form.name full=True %}
+            <div class="field full">
+                <label for="{{ form.image.id_for_label }}">Image</label>
+                {% if category and category.image_url %}
+                <div class="current-image"><img src="{{ category.image_url }}" alt=""> Current image. Choose a file to replace it.</div>
+                {% endif %}
+                {{ form.image }}
+                <span class="help">{{ form.image.help_text }}</span>
+                {% for error in form.image.errors %}<span class="err">{{ error }}</span>{% endfor %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">{% if category %}Save changes{% else %}Add category{% endif %}</button>
+            <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Cancel</a>
+        </div>
+    </form>
+
+    {% if category %}
+    <div class="danger-zone">
+        <p>{% if product_count %}This category has {{ product_count }} product{{ product_count|pluralize }}. When you delete it, you choose whether to move them to another category or delete them too.{% else %}This category has no products.{% endif %}</p>
+        <a class="btn btn-danger" href="{% url 'panel_category_delete' category.id %}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete category</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

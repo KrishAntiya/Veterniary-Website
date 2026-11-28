@@ -23,6 +23,9 @@
                 </div>
             </div>
             <div class="profile-actions">
+                {% if user.is_admin %}
+                <a href="{% url 'panel_dashboard' %}" class="btn btn-primary" style="text-decoration:none; margin-right:8px;"><i class="fa-solid fa-gauge"></i> Admin panel</a>
+                {% endif %}
                 <button class="btn btn-outline">Edit profile</button>
             </div>
         </div>

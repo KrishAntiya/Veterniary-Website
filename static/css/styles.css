@@ -1636,3 +1636,213 @@ ul {
         gap: 15px;
     }
 }
+/* --- Account dropdown (header) --- */
+.account-menu { position: relative; }
+.account-trigger {
+    display: flex; align-items: center; gap: 10px;
+    background: none; border: 1px solid transparent; border-radius: 999px;
+    padding: 5px 12px 5px 5px; cursor: pointer; font: inherit; color: var(--text-dark);
+    min-height: 44px; transition: background-color .15s, border-color .15s;
+}
+.account-trigger:hover, .account-menu.open .account-trigger { background: var(--light-green); border-color: #cfe7d8; }
+.account-trigger:focus-visible { outline: 2px solid var(--primary-green); outline-offset: 2px; }
+.account-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    background: var(--primary-green); color: #fff; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; letter-spacing: .5px;
+}
+.account-label { display: flex; flex-direction: column; text-align: left; line-height: 1.2; }
+.account-hello { font-size: 12px; color: var(--text-muted); }
+.account-label strong { font-size: 14px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-caret { font-size: 11px; color: var(--text-muted); transition: transform .15s; }
+.account-menu.open .account-caret { transform: rotate(180deg); }
+.account-dropdown {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 1000;
+    width: 260px; background: #fff; border: 1px solid var(--border-color); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .12); padding: 6px; 
+}
+.account-dropdown[hidden] { display: none; }
+.account-head { padding: 10px 12px 12px; border-bottom: 1px solid var(--border-color); margin-bottom: 6px; display: flex; flex-direction: column; gap: 2px; }
+.account-head strong { font-size: 14px; }
+.account-head span { font-size: 12px; color: var(--text-muted); overflow-wrap: anywhere; }
+.account-link {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 11px 12px; border-radius: 8px; min-height: 44px;
+    color: var(--text-dark); text-decoration: none; font-size: 14px; font-weight: 500;
+    background: none; border: 0; cursor: pointer; font-family: inherit; text-align: left;
+}
+.account-link i { width: 18px; text-align: center; color: var(--text-muted); }
+.account-link:hover, .account-link:focus-visible { background: var(--bg-grey); outline: none; }
+.account-logout { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--border-color); }
+.account-link.danger, .account-link.danger i { color: #b3261e; }
+.account-link.danger:hover, .account-link.danger:focus-visible { background: #fdecea; }
+@media (max-width: 768px) {
+    .account-label, .account-caret { display: none; }
+    .account-trigger { padding: 4px; }
+}
+
+/* =====================================================================
+   RESPONSIVE LAYER (phones, tablets, laptops, large screens)
+   Kept last so it wins over the rules above. Breakpoints:
+   1200 laptop · 992 tablet landscape · 768 tablet portrait · 576 phone · 380 small phone
+   ===================================================================== */
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; }            /* no sideways scroll; unlike hidden, keeps the sticky header working */
+img { max-width: 100%; }
+
+.logo-img { height: 60px; width: auto; }
+
+.top-categories-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 20px;
+}
+
+@media (max-width: 1200px) {
+    .top-categories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 992px) {
+    .navbar { gap: 12px 16px; }
+    /* The category menu used to be only as wide as its button. */
+    .category-menu-content { min-width: 0; width: min(480px, calc(100vw - 32px)); }
+    .hero-features { flex-wrap: wrap; }
+}
+
+@media (max-width: 768px) {
+    .container { padding: 0 16px; }
+
+    /* Header */
+    .logo-img { height: 46px; }
+    .logo-title { font-size: 18px; }
+    .logo-subtitle { font-size: 12px; margin-top: 2px; }
+    .search-container { height: 44px; margin-top: 10px; }
+    .search-input { min-width: 0; font-size: 16px; }   /* 16px+ stops iOS zooming in */
+
+    /* Home */
+    .categories-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .top-categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .top-categories-grid > a { padding: 18px 10px !important; }
+
+    /* Footer */
+    .footer-trust { flex-wrap: wrap; gap: 16px 24px; }
+    .footer-main { padding: 36px 0; }
+
+    /* Profile */
+    .profile-header-banner { padding: 28px 0; }
+    .profile-section { padding: 20px; }
+    .profile-stats-row { flex-wrap: wrap; gap: 18px 0; }
+    .stat-item { flex: 1 1 50%; }
+
+    /* Cart */
+    .cart-page-wrapper { padding: 24px 0 60px; }
+    .cart-page-title { font-size: 24px; margin-bottom: 20px; }
+    .summary-card { position: static; padding: 20px; }
+    .qty-btn { min-width: 40px; min-height: 40px; font-size: 14px; }
+    .qty-input { height: 40px; }
+    .remove-btn { min-height: 40px; padding: 0 4px; }
+}
+
+@media (max-width: 576px) {
+    /* Header: compact logo, roomy icons */
+    .main-header { padding: 8px 0; }
+    .logo { gap: 8px; }
+    .logo-img { height: 38px; }
+    .logo-title { font-size: 16px; }
+    .logo-subtitle { display: none; }
+    .header-actions { gap: 14px; }
+
+    /* Hero */
+    .hero-content h1 { font-size: 28px; }
+    .hero-content p { font-size: 15px; margin-bottom: 22px; }
+    .hero-buttons .btn { flex: 1 1 100%; justify-content: center; }
+
+    /* Sections */
+    .section-header { flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .category-image { width: 80px; height: 80px; margin-bottom: 10px; }
+
+    /* Product carousels: a bit over one card visible, so it's clear you can swipe */
+    .product-card { width: 72vw; min-width: 0; max-width: 260px; }
+    .product-image { height: 150px; padding: 14px; }
+
+    /* Cart */
+    .cart-item-image { margin: 0 0 12px; }
+    .cart-item-card { padding: 16px; }
+
+    /* Profile */
+    .profile-user-info { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .profile-avatar { width: 76px; height: 76px; }
+    .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+    .profile-details h1 { font-size: 22px; }
+}
+
+@media (max-width: 380px) {
+    .header-actions { gap: 10px; }
+    .category-dropdown { padding: 0 8px; }
+    .hero-content h1 { font-size: 25px; }
+    .categories-grid, .top-categories-grid { gap: 10px; }
+}
+
+@media (max-width: 340px) {
+    .logo-text { display: none; }     /* tiny phones: logo image only */
+}
+
+/* Long product/category names must wrap instead of widening grid columns. */
+.category-card h3, .top-categories-grid h3, .product-title { overflow-wrap: break-word; }
+
+/* Logged-out account link: a real link with a 44px tap area, even when the text is hidden on phones */
+.account-login { color: inherit; text-decoration: none; min-height: 44px; min-width: 44px; justify-content: center; }
+.account-login:hover .action-text strong { color: var(--primary-green); }
+
+/* --- Discounts: turmeric badge on product photos + green "% off" next to the MRP --- */
+.product-image { position: relative; }
+.off-badge {
+    position: absolute; top: 10px; left: 10px; z-index: 1;
+    background: #f6c445; color: #3d2a00; font-size: 12px; font-weight: 800; letter-spacing: .3px;
+    padding: 4px 8px; border-radius: 6px; line-height: 1.2;
+}
+.off-text { font-size: 13px; font-weight: 700; color: #15803d; }
+.product-price { flex-wrap: wrap; row-gap: 2px; }
+
+/* Top info bar: too cramped below laptop width, keep only "Need help?" */
+@media (max-width: 992px) {
+    .top-bar-features { display: none; }
+    .top-bar .container { justify-content: center; }
+}
+
+/* --- Product card buying: quantity stepper + Add to Cart (includes/buy_form.html) --- */
+.card-buy { display: flex; gap: 8px; align-items: stretch; margin-top: 12px; }
+.card-buy .add-btn {
+    flex: 1; min-width: 0; min-height: 42px;
+    border: 1px solid var(--primary-green); color: var(--primary-green); background: #fff;
+    border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: background-color .15s, color .15s;
+}
+.card-buy .add-btn:hover { background: var(--primary-green); color: #fff; }
+.qty-stepper {
+    display: flex; align-items: stretch; flex: none;
+    border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; background: #fff;
+}
+.qty-step {
+    width: 34px; border: 0; background: #f9fafb; color: #111827;
+    font-size: 18px; font-weight: 600; line-height: 1; cursor: pointer; font-family: inherit;
+}
+.qty-step:hover { background: var(--light-green); color: var(--primary-green); }
+.qty-step:disabled { color: #c4c8ce; cursor: default; background: #f9fafb; }
+.qty-value {
+    width: 38px; border: 0; border-left: 1px solid #e5e7eb; border-right: 1px solid #e5e7eb;
+    text-align: center; font-size: 15px; font-weight: 700; color: #111827; padding: 0;
+    -moz-appearance: textfield; appearance: textfield; font-family: inherit;
+}
+.qty-value::-webkit-outer-spin-button, .qty-value::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-step:focus-visible, .qty-value:focus-visible, .card-buy .add-btn:focus-visible { outline: 2px solid var(--primary-green); outline-offset: -2px; }
+/* The card decides the layout: narrower than 260px -> stepper on its own row above the button. */
+.product-info, .catalog-card .card-body { container-type: inline-size; }
+@container (max-width: 259px) {
+    .card-buy { flex-direction: column; }
+    .qty-stepper { width: 100%; }
+    .qty-step { flex: 1; min-height: 40px; width: auto; }
+    .qty-value { flex: 1; width: auto; font-size: 16px; min-height: 40px; }
+    .card-buy .add-btn { min-height: 44px; }
+}

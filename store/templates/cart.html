@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static store_extras %}
 
 {% block content %}
 <div class="cart-page-wrapper">
@@ -14,7 +14,7 @@
                 <div class="cart-item-card">
                     <div class="cart-item-image">
                         {% if item.product.image %}
-                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover; border-radius:8px;">
                         {% else %}
                         <div class="placeholder-img">
                             <i class="fa-solid fa-pills" style="color:var(--primary-green); font-size:24px;"></i>
@@ -26,9 +26,10 @@
                         <p class="item-meta">{{ item.product.category.name }}</p>
                         <div class="item-price">
                             <span class="current-price">₹{{ item.product.price|floatformat:"0" }}</span>
-                            {% if item.product.old_price %}
-                            <span class="original-price">₹{{ item.product.old_price|floatformat:"0" }}</span>
-                            {% endif %}
+                            {% with off=item.product|discount_percent %}{% if off %}
+                            <span class="original-price" aria-label="MRP">₹{{ item.product.old_price|floatformat:"0" }}</span>
+                            <span class="discount-badge">{{ off }}% off</span>
+                            {% endif %}{% endwith %}
                         </div>
                     </div>
                     <div class="cart-item-actions">

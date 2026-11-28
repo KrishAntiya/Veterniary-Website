@@ -1,0 +1,16 @@
+{% comment %}
+Quantity stepper + Add to Cart, used on every product card.
+Usage: include 'includes/buy_form.html' with product=<the product dict>
+The minus/plus behaviour lives in base.html ([data-qty]); styles in styles.css (.card-buy).
+{% endcomment %}
+<form class="card-buy" hx-post="{% url 'add_to_cart' product.id %}" hx-target="#cart-count" hx-swap="outerHTML">
+    {% csrf_token %}
+    <div class="qty-stepper" data-qty>
+        <button type="button" class="qty-step" data-step="-1" aria-label="Decrease quantity of {{ product.name }}">&minus;</button>
+        <input type="number" name="quantity" value="1" min="1" max="99" inputmode="numeric"
+               class="qty-value" aria-label="Quantity of {{ product.name }}">
+        <button type="button" class="qty-step" data-step="1" aria-label="Increase quantity of {{ product.name }}">&plus;</button>
+    </div>
+    <button type="submit" class="add-btn"
+        onclick="let b=this, t=b.innerHTML; b.innerHTML='Added!'; setTimeout(()=>{b.innerHTML=t}, 1500);">Add to Cart</button>
+</form>

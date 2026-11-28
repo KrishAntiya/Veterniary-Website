@@ -1,0 +1,121 @@
+{% extends 'panel/base.html' %}
+{% block title %}{% if product %}Edit product{% else %}Add product{% endif %}{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>{% if product %}Edit product{% else %}Add product{% endif %}</h1>
+        {% if product %}<p>{{ product.name }}</p>{% endif %}
+    </div>
+    <a class="btn btn-ghost" href="{% url 'panel_products' %}">Back to products</a>
+</div>
+
+<div class="card card-pad form">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
+        <div class="form-grid">
+            {% include 'panel/_field.html' with field=form.name full=True %}
+            <fieldset class="field full animal-checks">
+                <legend>{{ form.animals.label }}</legend>
+                <div class="checks">
+                    {% for choice in form.animals %}
+                    <label class="check">{{ choice.tag }} {{ choice.choice_label }}</label>
+                    {% empty %}
+                    <span class="help">No animals yet. <a href="{% url 'panel_animal_create' %}">Add one</a>.</span>
+                    {% endfor %}
+                </div>
+                <span class="help">{{ form.animals.help_text }}</span>
+                {% for error in form.animals.errors %}<span class="err">{{ error }}</span>{% endfor %}
+            </fieldset>
+            {% include 'panel/_field.html' with field=form.category_id full=True %}
+            <div class="field full price-row" data-price-calc>
+                {% include 'panel/_field.html' with field=form.old_price %}
+                {% include 'panel/_field.html' with field=form.discount %}
+                {% include 'panel/_field.html' with field=form.price %}
+                <p class="price-preview help" data-price-preview aria-live="polite"></p>
+            </div>
+            {% include 'panel/_field.html' with field=form.description full=True %}
+            <div class="field full">
+                <label for="{{ form.image.id_for_label }}">Photo</label>
+                {% if product and product.image_url %}
+                <div class="current-image"><img src="{{ product.image_url }}" alt=""> Current photo. Choose a file to replace it.</div>
+                {% endif %}
+                {{ form.image }}
+                <span class="help">{{ form.image.help_text }}</span>
+                {% for error in form.image.errors %}<span class="err">{{ error }}</span>{% endfor %}
+            </div>
+            <div class="field full">
+                <span class="checks">
+                    <label class="check">{{ form.is_available }} {{ form.is_available.label }}</label>
+                    <label class="check">{{ form.is_featured }} {{ form.is_featured.label }}</label>
+                    <label class="check">{{ form.is_bestseller }} {{ form.is_bestseller.label }}</label>
+                </span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">{% if product %}Save changes{% else %}Add product{% endif %}</button>
+            <a class="btn btn-ghost" href="{% url 'panel_products' %}">Cancel</a>
+        </div>
+    </form>
+
+    {% if product %}
+    <div class="danger-zone">
+        <p>Deleting removes this product from the site and from every customer's cart. To take it off the site for a while, untick "Visible on the site" instead.</p>
+        <form method="post" action="{% url 'panel_product_delete' product.id %}" onsubmit="return confirm('Delete this product permanently?');">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete product</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// MRP + Discount % -> Selling price, live. Typing the selling price yourself
+// updates the discount instead. The server repeats the same calculation on save.
+(function () {
+    var box = document.querySelector('[data-price-calc]');
+    if (!box) return;
+    var mrp = box.querySelector('[data-price-role="mrp"]');
+    var pct = box.querySelector('[data-price-role="discount"]');
+    var price = box.querySelector('[data-price-role="price"]');
+    var preview = box.querySelector('[data-price-preview]');
+
+    function num(input) { var v = parseFloat(input.value); return isNaN(v) ? null : v; }
+    function round2(v) { return Math.round((v + Number.EPSILON) * 100) / 100; }
+    function trim(v) { return String(round2(v)).replace(/\.0+$/, ''); }
+    function rupees(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+
+    function showPreview() {
+        var m = num(mrp), p = num(price);
+        preview.classList.remove('warn');
+        if (p === null) { preview.textContent = ''; return; }
+        if (m !== null && p > m) {
+            preview.classList.add('warn');
+            preview.textContent = 'The selling price is higher than the MRP. Lower the price or raise the MRP before saving.';
+            return;
+        }
+        if (m !== null && m > p && m > 0) {
+            var off = Math.round((m - p) / m * 100);
+            preview.textContent = 'Customers will see: ' + rupees(p) + '  (MRP ' + rupees(m) + ', ' + off + '% off)';
+        } else {
+            preview.textContent = 'Customers will see: ' + rupees(p) + '  (no discount shown)';
+        }
+    }
+    function fromDiscount() {            // MRP or % changed -> recompute price
+        var m = num(mrp), d = num(pct);
+        if (m !== null && d !== null && d >= 0 && d <= 99) price.value = round2(m * (100 - d) / 100).toFixed(2);
+        showPreview();
+    }
+    function fromPrice() {               // price typed by hand -> recompute %
+        var m = num(mrp), p = num(price);
+        if (m !== null && p !== null && m > 0 && p <= m) pct.value = trim((m - p) / m * 100);
+        else pct.value = '';
+        showPreview();
+    }
+    mrp.addEventListener('input', function () { num(pct) !== null ? fromDiscount() : fromPrice(); });
+    pct.addEventListener('input', fromDiscount);
+    price.addEventListener('input', fromPrice);
+    showPreview();
+})();
+</script>
+{% endblock %}

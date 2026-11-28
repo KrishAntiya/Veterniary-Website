@@ -49,14 +49,21 @@ DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() in ('1', 'true', 'yes')
 
 ALLOWED_HOSTS = ['*']
 
+# HTTPS addresses allowed to submit forms (login, cart, admin). Needed when the
+# site is reached through a tunnel/proxy such as ngrok, or on the live domain.
+# Comma-separated in .env, e.g.
+#   CSRF_TRUSTED_ORIGINS=https://*.ngrok-free.app,https://swastikpharmapalanpur.in
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()
+]
+
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
+    # No Django admin/auth/contenttypes/sessions apps: the store has no
+    # models. All tables live in SQL Server (database/schema.sql) and are
+    # accessed with raw SQL in store/db.py.
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'store', # Our newly created app
@@ -67,7 +74,7 @@ MIDDLEWARE = [
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'store.auth.CurrentUserMiddleware',  # sets request.user from the Users table
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -82,9 +89,10 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
+                'store.auth.user_context',
                 'django.contrib.messages.context_processors.messages',
                 'store.context_processors.cart_context',
+                'store.context_processors.nav_context',
             ],
         },
     },
@@ -159,9 +167,60 @@ STATICFILES_DIRS = [BASE_DIR / "static"] # Tell Django where our static files ar
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Default primary key field type
-# https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
+# Sessions are kept in the django_session table via raw SQL (no sessions app).
+SESSION_ENGINE = 'store.session_backend'
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+# Logging: one file per day in logs/ (e.g. logs/2026-11-29.log), kept 30 days,
+# plus the terminal. Never log passwords, reset tokens or reset links.
+LOG_DIR = BASE_DIR / 'logs'
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': '%(asctime)s  %(levelname)-7s  %(name)s  %(message)s',
+            'datefmt': '%Y-%m-%d %H:%M:%S',
+        },
+    },
+    'handlers': {
+        'daily_file': {
+            'class': 'store.logging_handlers.DailyFileHandler',
+            'directory': LOG_DIR,
+            'keep_days': 30,
+            'formatter': 'standard',
+        },
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'loggers': {
+        # Our own events: logins, signups, password resets, admin actions.
+        'store': {'handlers': ['daily_file', 'console'], 'level': 'INFO', 'propagate': False},
+        # Page errors (404s as WARNING, crashes as ERROR with the traceback).
+        'django.request': {'handlers': ['daily_file'], 'level': 'WARNING', 'propagate': True},
+        # One line per request from runserver ("GET /cart/ 200").
+        'django.server': {'handlers': ['daily_file'], 'level': 'INFO', 'propagate': True},
+        # Outgoing email problems.
+        'django.core.mail': {'handlers': ['daily_file', 'console'], 'level': 'WARNING', 'propagate': False},
+    },
+}
 
-AUTH_USER_MODEL = 'store.CustomUser'
+# Public address of the site, used in links inside emails (password reset).
+SITE_URL = os.environ.get('SITE_URL', 'http://127.0.0.1:8000')
+
+# Email: real SMTP when EMAIL_HOST is set in .env, otherwise emails are
+# printed in the runserver terminal (handy while developing).
+EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
+if EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+    EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+    EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+    # Port 465 uses SSL (e.g. Hostinger); port 587 uses STARTTLS. Only one may be on.
+    EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', str(EMAIL_PORT == 465)).lower() in ('1', 'true', 'yes')
+    EMAIL_USE_TLS = not EMAIL_USE_SSL and os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('1', 'true', 'yes')
+    EMAIL_TIMEOUT = 15
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Swastik Pharma <no-reply@swastikpharma.local>')

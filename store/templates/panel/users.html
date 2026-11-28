@@ -1,0 +1,53 @@
+{% extends 'panel/base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="panel-head">
+    <div>
+        <h1>Users</h1>
+        <p>{{ users|length }} user{{ users|length|pluralize }}{% if q %} match your search{% endif %}.</p>
+    </div>
+</div>
+
+<form class="toolbar" method="get" role="search">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name or email" aria-label="Search users">
+    <button class="btn btn-ghost" type="submit">Search</button>
+    {% if q %}<a class="btn btn-ghost" href="{% url 'panel_users' %}">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+    {% if users %}
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Joined</th><th>Last login</th><th>Role</th><th>Status</th><th><span hidden>Actions</span></th></tr></thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>{{ u.FullName }}{% if u.UserId == user.UserId %} <span class="tag">You</span>{% endif %}</td>
+                    <td>{{ u.Email }}</td>
+                    <td>{{ u.PhoneNumber|default:"–" }}</td>
+                    <td class="num">{{ u.CreatedAt|date:"d M Y" }}</td>
+                    <td class="num">{{ u.LastLoginAt|date:"d M Y, H:i"|default:"Never" }}</td>
+                    <td>{% if u.is_admin %}<span class="tag on">Admin</span>{% else %}<span class="tag">Customer</span>{% endif %}</td>
+                    <td>{% if u.IsActive %}<span class="tag on">Active</span>{% else %}<span class="tag off">Deactivated</span>{% endif %}</td>
+                    <td class="actions">
+                        {% if u.UserId != user.UserId %}
+                        <form class="inline" method="post" action="{% url 'panel_user_toggle' u.UserId 'admin' %}" onsubmit="return confirm('{% if u.is_admin %}Remove admin access from{% else %}Give admin access to{% endif %} {{ u.FullName|escapejs }}?');">
+                            {% csrf_token %}
+                            <button class="btn btn-ghost btn-sm" type="submit">{% if u.is_admin %}Remove admin{% else %}Make admin{% endif %}</button>
+                        </form>
+                        <form class="inline" method="post" action="{% url 'panel_user_toggle' u.UserId 'active' %}">
+                            {% csrf_token %}
+                            <button class="btn {% if u.IsActive %}btn-danger{% else %}btn-ghost{% endif %} btn-sm" type="submit">{% if u.IsActive %}Deactivate{% else %}Activate{% endif %}</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">No users found.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -12,9 +12,7 @@ All commands run from the repo root using the existing virtualenv (`venv/`):
 
 ```powershell
 .\venv\Scripts\Activate.ps1
-python manage.py runserver            # http://127.0.0.1:8000, admin at /admin/
-python manage.py makemigrations store
-python manage.py migrate
+python manage.py runserver            # http://127.0.0.1:8000 (no /admin/)
 python manage.py test store           # tests: store/tests.py (currently empty)
 python manage.py test store.tests.SomeTestCase.test_method   # single test
 pip install -r requirements.txt
@@ -24,15 +22,19 @@ There is no linter or build step. Static CSS is served from `static/`, and `base
 
 ### Root-level helper scripts
 These are standalone scripts that call `django.setup()` themselves. Run them with `python <script>.py`:
-- `import_csv.py`: imports products from `large_animals_products.csv`. It creates a Category from the first comma-separated `product_type`, skips products whose name already exists, and copies the first image from `images/` into `media/products/`. Paths are hardcoded to `d:\Swastik Pharma\...`.
-- `seed_data.py`: seeds 4 demo categories and products. Does nothing if any Category already exists.
-- `update_category_images.py`: assigns `media/categories/*.png` to categories by keyword match on the name.
-- `make_superuser.py`: promotes a hardcoded email to staff/superuser.
-- `check_migrations.py` / `check_tables.py`: inspect the SQL Server DB directly.
+- `import_csv.py`: imports products from `large_animals_products.csv`. It splits `product_type` with `store/catalog_rules.split_product_type` into animal tags (`Large Animals` = Cattle & Dairy + Horse, `Birds` = Poultry / Birds; rows with no animal tag also get Cattle + Horse) and one product category (the first non-animal part, created if missing). It skips names that already exist and copies the first image from `images/` into `media/products/`. Paths are hardcoded to `d:\Swastik Pharma\...`.
+- `seed_data.py`: seeds 6 animals, 3 product categories and 4 demo products into an empty DB. Does nothing if animals or categories exist.
+- `update_category_images.py`: gives animals with no image a `media/categories/*.png` by keyword match on the name.
+- `database/2026-11-29_split_animals.py`: one-time change that split animals out of `store_category` (dry run by default, `--apply` to write; refuses to run twice).
+- `check_tables.py`: lists the SQL Server tables.
 - `drop_table.py`: **drops the `Users` table**. Destructive, never run it casually.
 
 ## Database
 
+- **Database-first, no ORM: there are no Django models and no migrations.** Never add `models.py`, run `makemigrations`/`migrate`, or reintroduce `django.contrib.auth/admin/sessions/contenttypes`. Tables are defined in `database/schema.sql` (guarded `IF OBJECT_ID ... IS NULL` CREATEs, run in SSMS), and schema changes go there and into the DB by hand.
+- All SQL lives in `store/db.py` (helpers `query`, `query_one`, `scalar`, `execute`, plus one function per operation). Always pass values as `%s` parameters. Rows come back as dicts. Use `OUTPUT INSERTED.<id>` for new ids and `SYSDATETIMEOFFSET()` for timestamps (columns are `datetimeoffset`).
+- Tables: `Users`, `store_animal`, `store_category`, `store_product`, `store_product_animal`, `store_cart`, `store_cartitem`, `django_session`. The old Django auth/admin tables were dropped.
+- **Catalog model**: `store_animal` (home page tiles, `sort_order`), `store_category` = **product categories only** (Pain Management, Liver Care, ...), and `store_product.category_id` is **nullable** (one category or none). `store_product_animal` links a product to **several** animals. Deleting a product or category must also delete its `store_product_animal` rows (FK); `db.delete_product`/`delete_category` already do.
 - Engine `mssql` (mssql-django + pyodbc), DB `SwastikPharma` on `.\SQLEXPRESS`, requires **ODBC Driver 17 for SQL Server**. Connection errors usually mean the `MSSQL$SQLEXPRESS` service is not running.
 - `db.sqlite3` exists in the repo but is **not used**.
 - Secrets live in a git-ignored `.env` at the repo root (`DJANGO_SECRET_KEY`, `DB_PASSWORD`, `DJANGO_DEBUG`; see `.env.example`). `settings.py` loads it with a small built-in loader (no python-dotenv), and real environment variables take precedence. `DEBUG` defaults to False when `DJANGO_DEBUG` is unset, and media files are only served when DEBUG is on. Never hardcode secrets back into `settings.py`.
@@ -40,16 +42,21 @@ These are standalone scripts that call `django.setup()` themselves. Run them wit
 
 ## Architecture
 
-- **Custom user model** `store.CustomUser` (`AUTH_USER_MODEL`) maps to a pre-existing SQL Server `Users` table using PascalCase fields with explicit `db_column`s (`UserId`, `FullName`, `Email`, `PhoneNumber`, `PasswordHash` for `password`, `LastLoginAt` for `last_login`). The login field is `Email`, and the manager signature is `create_user(Email, FullName, password)`. Use these PascalCase attribute names (e.g. `user.FullName`) in views and templates. Other models (`Category`, `Product`, `Cart`, `CartItem`) use normal snake_case and Django default table names.
-- **Passwords** use Argon2 first (`PASSWORD_HASHERS`), so `argon2-cffi` is required.
-- **Cart** works for both logged-in and anonymous users: `views.get_or_create_cart` keys the cart on `user` (OneToOne) when authenticated, or otherwise on `session_key` (creating a session if needed). Anonymous carts are **not merged** into the user cart on login.
+- **Login** is hand-rolled in `store/auth.py` on the PascalCase `Users` table (`UserId`, `FullName`, `Email`, `PhoneNumber`, `PasswordHash`, `IsActive`, `LastLoginAt`). `CurrentUserMiddleware` sets `request.user` (a `CurrentUser` with those PascalCase attributes, or `AnonymousUser`), `user_context` exposes `{{ user }}`, and `store.auth.login_required` protects views. The session stores `UserId` plus an HMAC of the password hash, so changing a password logs out other sessions.
+- **Admin panel** at `/manage/` (`store/panel_views.py`, `store/panel_forms.py`, templates in `store/templates/panel/`, styles in `static/css/panel.css`, separate from the storefront `base.html`). Every view uses `store.auth.admin_required`: logged-out visitors are redirected to login, and non-admins get a 404. Access comes from `Users.is_admin = 1` (`request.user.is_admin`), and the profile page shows an "Admin panel" button only to admins. Pages: dashboard, products (search; filter by animal/category including 'none'; CRUD with animal checkboxes; show/hide), animals (CRUD; delete only untags products), product categories (CRUD; delete goes through a confirm page that moves its products, leaves them without a category, or deletes them), users (toggle admin/active; admins can't change themselves). Uploads go through `validate_image` (Pillow, 5 MB, JPG/PNG/WEBP/GIF) and are saved as `media/<folder>/<uuid>.<ext>`. Old image files are not deleted on replace.
+- **Password reset** (`store/password_reset.py`, `/forgot-password/` -> emailed `/reset-password/<token>/`): no table. The token is a `django.core.signing` payload of `UserId` plus an HMAC of the current `PasswordHash`, valid for 1 hour and single-use (it dies when the hash changes). Links are built from `settings.SITE_URL`, never from the request Host (`ALLOWED_HOSTS` is `*`). Email goes through SMTP when `EMAIL_HOST` is set in `.env`, otherwise it prints to the runserver console. `login.html`, `forgot_password.html` and `reset_password.html` extend `auth_base.html` (`signup.html` is still standalone).
+- **Logging**: `LOGGING` in settings writes one file per day to `logs/YYYY-MM-DD.log` (git-ignored, kept 30 days) through `store/logging_handlers.DailyFileHandler`, which never renames files, so it is safe on Windows with the autoreloader. The `store.*` loggers (INFO) record signups, logins, failed logins, password reset steps and admin actions (`panel_views.audit`). `django.request` (404s/500s) and `django.server` (one line per request) also go to the file. Never log passwords, reset tokens or links. Check today's log first when debugging.
+- **Sessions** use `store/session_backend.py` (`SESSION_ENGINE`), a raw-SQL backend on the existing `django_session` table.
+- **Passwords** are hashed with Django's hasher functions (`make_password`/`check_password`, Argon2 first in `PASSWORD_HASHERS`), so `argon2-cffi` is required. Signup runs `AUTH_PASSWORD_VALIDATORS`. Forms in `store/forms.py` are plain `forms.Form`s whose field names (`Email`, `FullName`, `PhoneNumber`, `password1`, `password2`; login `username`, `password`) the templates rely on.
+- **Cart** (`store_cart` / `store_cartitem`): `views.current_cart_id` keys the cart on `user_id` when logged in, otherwise on a random token kept in the session under `cart_token` (stored in `store_cart.session_id`). Anonymous carts are **not merged** into the user cart on login. Cart item dicts nest `product` (with `image_url` and `category.name`) for the templates.
 - **Cart count badge**: the `store.context_processors.cart_context` context processor puts `cart_item_count` into every template. `add_to_cart` uses **HTMX** (loaded from CDN in `base.html`): when the `HX-Request` header is present it returns only the `<span id="cart-count">` fragment instead of redirecting. Keep that id/markup in sync with `base.html`.
-- **Home page** sections come from `Product` flags: `is_featured`, `is_bestseller`, deals = `old_price > price`, new arrivals = newest by `created_at`. All filtered on `is_available`.
+- **Storefront catalog**: the home page shows animal tiles (`db.all_animals`) linking to `/animal/<slug>/` (`views.animal`). That page shows product category tiles for that animal (`db.categories_for_animal`) and a product grid (`db.catalog_products`, 24 per page, `?category=<slug>`, `?sort=` from the `db.CATALOG_SORTS` whitelist). `/category/<slug>/` (`views.category_detail`) is one category across animals. Both render `catalog.html`. The old `/category/` redirects home. `store.context_processors.nav_context` feeds the header menu and the home "Top Product Categories" block (`nav_animals`, `nav_categories`).
+- **Home page** product sections come from `store_product` flags: `is_featured`, `is_bestseller`, deals = `old_price > price`, new arrivals = newest by `created_at`. All filtered on `is_available`.
 - **Templates** live in `store/templates/` and all extend `base.html` (`{% block content %}`). Styling is a single `static/css/styles.css` with CSS variables (`--text-dark`, `--border-color`, …) plus Font Awesome from CDN. Templates also contain a lot of inline styles.
-- **Media**: product/category images are `ImageField`s under `media/` and are served by Django only when `DEBUG=True`.
+- **Media**: `image` columns hold paths under `media/` (e.g. `products/x.jpg`). `db.py` adds `image_url` (`MEDIA_URL` + path), and templates use `{{ product.image_url }}`. Media is served by Django only when `DEBUG=True`.
 
 ## Current gaps (as of 2026-11)
 - `views.product` renders `product.html`, which does not exist, so `/product/` errors.
-- `category.html` and `wishlist.html` are static. There is no Wishlist model and the category view passes no context.
+- `wishlist.html` is static. There is no wishlist table.
 - No checkout/orders.
-- Only `Category` and `Product` are registered in admin.
+- The admin panel has no orders, reports or activity log yet.
