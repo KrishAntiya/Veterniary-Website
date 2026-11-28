@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container" style="padding: 40px 0; min-height: 50vh;">
+    <h2 style="font-size: 28px; color: var(--text-dark); margin-bottom: 20px;">My Wishlist</h2>
+    
+    <div style="background: white; border-radius: 12px; border: 1px solid var(--border-color); padding: 40px; text-align: center;">
+        <i class="fa-regular fa-heart" style="font-size: 48px; color: var(--border-color); margin-bottom: 20px;"></i>
+        <h3 style="font-size: 20px; color: var(--text-dark); margin-bottom: 10px;">Your Wishlist is Empty</h3>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">Add items that you like to your wishlist. Review them anytime and easily move them to the cart.</p>
+        <a href="{% url 'home' %}" class="btn-primary" style="padding: 10px 20px; font-weight: 500;">Continue Shopping</a>
+    </div>
+</div>
+{% endblock content %}

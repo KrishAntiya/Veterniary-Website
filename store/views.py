@@ -12,6 +12,15 @@ from django.http import HttpResponse
 def profile(request):
     return render(request, 'profile.html')
 
+def category(request):
+    return render(request, 'category.html')
+
+def product(request):
+    return render(request, 'product.html')
+
+def wishlist(request):
+    return render(request, 'wishlist.html')
+
 def get_or_create_cart(request):
     if request.user.is_authenticated:
         cart, created = Cart.objects.get_or_create(user=request.user)

@@ -52,25 +52,27 @@
             <!-- Search Bar -->
             <div class="search-container">
                 <div class="category-dropdown-wrapper">
-                    <button class="category-dropdown">All Categories <i class="fa-solid fa-chevron-down" style="margin-left:5px; font-size:12px;"></i></button>
+                    <button class="category-dropdown">All Categories <i class="fa-solid fa-chevron-down"
+                            style="margin-left:5px; font-size:12px;"></i></button>
                     <div class="category-menu-content">
                         <div class="menu-section">
                             <h4><i class="fa-solid fa-paw" style="color:var(--text-dark);"></i> By Animal</h4>
-                            <a href="#"><i class="fa-solid fa-cow"></i> Cattle & Dairy</a>
-                            <a href="#"><i class="fa-solid fa-dog"></i> Dogs & Puppies</a>
-                            <a href="#"><i class="fa-solid fa-cat"></i> Cats & Kittens</a>
-                            <a href="#"><i class="fa-solid fa-kiwi-bird"></i> Poultry / Birds</a>
-                            <a href="#"><i class="fa-solid fa-horse"></i> Equine / Horses</a>
-                            <a href="#"><i class="fa-solid fa-fish"></i> Aqua / Fish</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-cow"></i> Cattle & Dairy</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-dog"></i> Dogs & Puppies</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-cat"></i> Cats & Kittens</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-kiwi-bird"></i> Poultry / Birds</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-horse"></i> Equine / Horses</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-fish"></i> Aqua / Fish</a>
                         </div>
                         <div class="menu-section">
-                            <h4><i class="fa-solid fa-box-open" style="color:var(--text-dark);"></i> By Product Type</h4>
-                            <a href="#"><i class="fa-solid fa-pills"></i> Feed Supplements</a>
-                            <a href="#"><i class="fa-solid fa-syringe"></i> Vaccines & Injections</a>
-                            <a href="#"><i class="fa-solid fa-pump-medical"></i> Tick & Flea Control</a>
-                            <a href="#"><i class="fa-solid fa-bugs"></i> Dewormers</a>
-                            <a href="#"><i class="fa-solid fa-stethoscope"></i> Clinical Equipment</a>
-                            <a href="#"><i class="fa-solid fa-spray-can"></i> Wound Care</a>
+                            <h4><i class="fa-solid fa-box-open" style="color:var(--text-dark);"></i> By Product Type
+                            </h4>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-pills"></i> Feed Supplements</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-syringe"></i> Vaccines & Injections</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-pump-medical"></i> Tick & Flea Control</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-bugs"></i> Dewormers</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-stethoscope"></i> Clinical Equipment</a>
+                            <a href="{% url 'category' %}"><i class="fa-solid fa-spray-can"></i> Wound Care</a>
                         </div>
                     </div>
                 </div>
@@ -84,12 +86,24 @@
                     <div class="action-icon"><i class="fa-regular fa-user"></i></div>
                     <div class="action-text">
                         {% if user.is_authenticated %}
-                            <span>Welcome, {{ user.FullName }}</span>
-                            <strong><a href="{% url 'profile' %}" style="text-decoration:none; color:inherit;">My Profile</a> | <a href="{% url 'logout' %}" style="text-decoration:none; color:inherit;">Logout</a></strong>
+                        <span>Welcome, {{ user.FullName }}</span>
+                        <strong><a href="{% url 'profile' %}" style="text-decoration:none; color:inherit;">My
+                                Profile</a> | <a href="{% url 'logout' %}"
+                                style="text-decoration:none; color:inherit;">Logout</a></strong>
                         {% else %}
-                            <span><a href="{% url 'login' %}" style="text-decoration:none; color:inherit;">Login</a> / <a href="{% url 'signup' %}" style="text-decoration:none; color:inherit;">Signup</a></span>
-                            <strong>My Account</strong>
+                        <span><a href="{% url 'login' %}" style="text-decoration:none; color:inherit;">Login</a> / <a
+                                href="{% url 'signup' %}" style="text-decoration:none; color:inherit;">Signup</a></span>
+                        <strong>My Account</strong>
                         {% endif %}
+                    </div>
+                </div>
+                <div class="action-item" style="cursor:pointer;" onclick="window.location.href='{% url 'wishlist' %}'">
+                    <div class="action-icon">
+                        <i class="fa-regular fa-heart"></i>
+                        <span id="wishlist-count" class="cart-count">{{ wishlist_item_count|default:"0" }}</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Wishlist</span>
                     </div>
                 </div>
                 <div class="action-item" style="cursor:pointer;" onclick="window.location.href='{% url 'cart' %}'">
