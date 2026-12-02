@@ -1,8 +1,14 @@
 from django.urls import path
-from . import panel_views, views
+from . import pwa, views
 
 urlpatterns = [
     path('', views.home, name='home'),
+
+    # Progressive Web App (must be at the site root so the service worker covers every page)
+    path('manifest.webmanifest', pwa.manifest, name='pwa_manifest'),
+    path('sw.js', pwa.service_worker, name='pwa_service_worker'),
+    path('offline/', pwa.offline, name='pwa_offline'),
+
     path('signup/', views.signup, name='signup'),
     path('login/', views.login_user, name='login'),
     path('logout/', views.logout_user, name='logout'),
@@ -14,26 +20,16 @@ urlpatterns = [
     path('product/', views.product, name='product'),
     path('wishlist/', views.wishlist, name='wishlist'),
     path('profile/', views.profile, name='profile'),
+    path('profile/details/', views.profile_details, name='profile_details'),
+    path('profile/password/', views.profile_password, name='profile_password'),
+    path('profile/addresses/', views.profile_addresses, name='profile_addresses'),
+    path('profile/addresses/new/', views.address_create, name='address_create'),
+    path('profile/addresses/<int:address_id>/edit/', views.address_edit, name='address_edit'),
+    path('profile/addresses/<int:address_id>/delete/', views.address_delete, name='address_delete'),
+    path('profile/addresses/<int:address_id>/default/', views.address_default, name='address_default'),
     path('cart/', views.cart, name='cart'),
     path('add-to-cart/<int:product_id>/', views.add_to_cart, name='add_to_cart'),
     path('update-cart/<int:item_id>/', views.update_cart, name='update_cart'),
     path('remove-from-cart/<int:item_id>/', views.remove_from_cart, name='remove_from_cart'),
-
-    # Admin panel (Users.is_admin = 1 only)
-    path('manage/', panel_views.dashboard, name='panel_dashboard'),
-    path('manage/products/', panel_views.products, name='panel_products'),
-    path('manage/products/new/', panel_views.product_create, name='panel_product_create'),
-    path('manage/products/<int:product_id>/edit/', panel_views.product_edit, name='panel_product_edit'),
-    path('manage/products/<int:product_id>/delete/', panel_views.product_delete, name='panel_product_delete'),
-    path('manage/products/<int:product_id>/toggle/', panel_views.product_toggle, name='panel_product_toggle'),
-    path('manage/categories/', panel_views.categories, name='panel_categories'),
-    path('manage/categories/new/', panel_views.category_create, name='panel_category_create'),
-    path('manage/categories/<int:category_id>/edit/', panel_views.category_edit, name='panel_category_edit'),
-    path('manage/categories/<int:category_id>/delete/', panel_views.category_delete, name='panel_category_delete'),
-    path('manage/animals/', panel_views.animals, name='panel_animals'),
-    path('manage/animals/new/', panel_views.animal_create, name='panel_animal_create'),
-    path('manage/animals/<int:animal_id>/edit/', panel_views.animal_edit, name='panel_animal_edit'),
-    path('manage/animals/<int:animal_id>/delete/', panel_views.animal_delete, name='panel_animal_delete'),
-    path('manage/users/', panel_views.users, name='panel_users'),
-    path('manage/users/<int:user_id>/toggle/<str:flag>/', panel_views.user_toggle, name='panel_user_toggle'),
 ]
+# The admin panel (/manage/) lives in the adminpanel app: see adminpanel/urls.py.

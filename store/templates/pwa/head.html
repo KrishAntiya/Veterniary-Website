@@ -1,0 +1,12 @@
+{% load static %}
+    <!-- Progressive Web App -->
+    {# use-credentials: browsers fetch the manifest without cookies by default, and tunnels like ngrok's free plan then answer with their warning page instead of the manifest. #}
+    <link rel="manifest" href="{% url 'pwa_manifest' %}" crossorigin="use-credentials">
+    <meta name="theme-color" content="#1f8a4c">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'icons/favicon-32.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'icons/apple-touch-icon.png' %}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Swastik">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <script src="{% static 'js/pwa.js' %}" data-sw-url="{% url 'pwa_service_worker' %}" defer></script>

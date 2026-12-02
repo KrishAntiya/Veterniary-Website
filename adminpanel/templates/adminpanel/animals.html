@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}Animals{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,7 +6,7 @@
         <h1>Animals</h1>
         <p>These are the tiles on the home page. Each one opens a page with that animal's product categories.</p>
     </div>
-    <a class="btn" href="{% url 'panel_animal_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add animal</a>
+    <a class="btn" href="{% url 'adminpanel:animal_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add animal</a>
 </div>
 
 <div class="card">
@@ -18,13 +18,13 @@
             {% for a in animals %}
                 <tr>
                     <td>{% if a.image_url %}<img class="thumb" src="{{ a.image_url }}" alt="">{% else %}<span class="thumb empty" title="No image"><i class="fa-solid fa-paw" aria-hidden="true"></i></span>{% endif %}</td>
-                    <td><a href="{% url 'panel_animal_edit' a.id %}">{{ a.name }}</a><br><span class="help" style="font-size:12px;color:var(--p-muted)">/animal/{{ a.slug }}/</span></td>
+                    <td><a href="{% url 'adminpanel:animal_edit' a.id %}">{{ a.name }}</a><br><span class="help" style="font-size:12px;color:var(--p-muted)">/animal/{{ a.slug }}/</span></td>
                     <td class="num">{{ a.sort_order }}</td>
-                    <td class="num"><a href="{% url 'panel_products' %}?animal={{ a.id }}">{{ a.product_count }}</a></td>
+                    <td class="num"><a href="{% url 'adminpanel:products' %}?animal={{ a.id }}">{{ a.product_count }}</a></td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" href="{% url 'animal' a.slug %}" target="_blank" rel="noopener">View</a>
-                        <a class="btn btn-ghost btn-sm" href="{% url 'panel_animal_edit' a.id %}">Edit</a>
-                        <a class="btn btn-danger btn-sm" href="{% url 'panel_animal_delete' a.id %}">Delete</a>
+                        <a class="btn btn-ghost btn-sm" href="{% url 'adminpanel:animal_edit' a.id %}">Edit</a>
+                        <a class="btn btn-danger btn-sm" href="{% url 'adminpanel:animal_delete' a.id %}">Delete</a>
                     </td>
                 </tr>
             {% endfor %}

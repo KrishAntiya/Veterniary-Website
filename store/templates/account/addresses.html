@@ -1,0 +1,43 @@
+{% extends 'account/base.html' %}
+
+{% block account_content %}
+<div class="account-section-head">
+    <h2>Saved addresses</h2>
+    {% if addresses|length < max_addresses %}
+    <a href="{% url 'address_create' %}" class="account-btn account-btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add address</a>
+    {% endif %}
+</div>
+
+{% if addresses %}
+<ul class="account-address-list">
+    {% for address in addresses %}
+    <li class="account-card{% if address.is_default %} is-default{% endif %}">
+        {% include 'account/_address.html' with address=address %}
+        <div class="account-address-actions">
+            <a href="{% url 'address_edit' address.id %}" class="account-btn">Edit</a>
+            {% if not address.is_default %}
+            <form method="post" action="{% url 'address_default' address.id %}">
+                {% csrf_token %}
+                <button type="submit" class="account-btn">Make default</button>
+            </form>
+            {% endif %}
+            <form method="post" action="{% url 'address_delete' address.id %}"
+                  onsubmit="return confirm('Delete this address?');">
+                {% csrf_token %}
+                <button type="submit" class="account-btn account-btn-danger">Delete</button>
+            </form>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% if addresses|length >= max_addresses %}
+<p class="account-help">You've saved {{ max_addresses }} addresses, the most allowed. Delete one to add another.</p>
+{% endif %}
+{% else %}
+<div class="account-card account-empty">
+    <i class="fa-solid fa-location-dot account-empty-icon" aria-hidden="true"></i>
+    <p>No saved addresses yet. Add your home, shop or farm address so checkout is quicker.</p>
+    <a href="{% url 'address_create' %}" class="account-btn account-btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add address</a>
+</div>
+{% endif %}
+{% endblock %}

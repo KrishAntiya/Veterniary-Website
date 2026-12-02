@@ -63,10 +63,11 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     # No Django admin/auth/contenttypes/sessions apps: the store has no
     # models. All tables live in SQL Server (database/schema.sql) and are
-    # accessed with raw SQL in store/db.py.
+    # accessed with raw SQL (store/db.py, adminpanel/db.py).
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'store', # Our newly created app
+    'store',       # storefront + shared code (login, sessions, logging, PWA)
+    'adminpanel',  # admin panel at /manage/
 ]
 
 MIDDLEWARE = [
@@ -195,8 +196,10 @@ LOGGING = {
         },
     },
     'loggers': {
-        # Our own events: logins, signups, password resets, admin actions.
+        # Our own events: logins, signups, password resets.
         'store': {'handlers': ['daily_file', 'console'], 'level': 'INFO', 'propagate': False},
+        # Admin panel audit trail (adminpanel.views.audit).
+        'adminpanel': {'handlers': ['daily_file', 'console'], 'level': 'INFO', 'propagate': False},
         # Page errors (404s as WARNING, crashes as ERROR with the traceback).
         'django.request': {'handlers': ['daily_file'], 'level': 'WARNING', 'propagate': True},
         # One line per request from runserver ("GET /cart/ 200").

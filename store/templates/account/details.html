@@ -1,0 +1,23 @@
+{% extends 'account/base.html' %}
+
+{% block account_content %}
+<article class="account-card">
+    <div class="account-card-head"><h2>My details</h2></div>
+    <form method="post" class="account-form" novalidate>
+        {% csrf_token %}
+        <div class="account-form-grid">
+            {% include 'account/_field.html' with field=form.FullName full=True %}
+            <div class="account-field is-full">
+                <label for="account-email">Email</label>
+                <input id="account-email" type="email" class="form-control" value="{{ profile.Email }}" readonly aria-describedby="account-email-help">
+                <p class="account-help" id="account-email-help">Your email is your login and can't be changed here.</p>
+            </div>
+            {% include 'account/_field.html' with field=form.PhoneNumber full=True %}
+        </div>
+        <div class="account-form-actions">
+            <button type="submit" class="account-btn account-btn-primary">Save details</button>
+            <a href="{% url 'profile' %}" class="account-btn">Cancel</a>
+        </div>
+    </form>
+</article>
+{% endblock %}

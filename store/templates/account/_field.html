@@ -1,0 +1,7 @@
+{% comment %}One form field: label, input and error. Usage: {% include 'account/_field.html' with field=form.city %}
+The forms' AccessibleErrorsMixin links the input to the error with aria-describedby.{% endcomment %}
+<div class="account-field{% if field.errors %} has-error{% endif %}{% if full %} is-full{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="account-optional">(optional)</span>{% endif %}</label>
+    {{ field }}
+    {% if field.errors %}<p class="account-error" id="{{ field.auto_id }}_error">{{ field.errors.0 }}</p>{% endif %}
+</div>

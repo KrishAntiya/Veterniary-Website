@@ -1,0 +1,37 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1f8a4c">
+    <meta name="robots" content="noindex">
+    <title>You're offline · Swastik Pharma</title>
+    <link rel="icon" type="image/png" href="{% static 'icons/favicon-32.png' %}">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 24px; background: #f8f9fa; color: #2d2d2d;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        main { max-width: 420px; text-align: center; }
+        img { width: 120px; height: 120px; }
+        h1 { font-size: 26px; margin: 20px 0 8px; }
+        p { font-size: 17px; line-height: 1.5; color: #555; margin: 0 0 24px; }
+        button {
+            min-height: 48px; padding: 0 28px; border: 0; border-radius: 8px;
+            background: #1f8a4c; color: #fff; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+        }
+        button:hover { background: #0b5e2d; }
+        button:focus-visible { outline: 3px solid #0b5e2d; outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="{% static 'icons/icon-192.png' %}" alt="Swastik Pharma">
+        <h1>You're offline</h1>
+        <p>Check your internet connection, then try again. Your cart is saved and will be there when you're back.</p>
+        <button type="button" onclick="window.location.reload()">Try again</button>
+    </main>
+</body>
+</html>

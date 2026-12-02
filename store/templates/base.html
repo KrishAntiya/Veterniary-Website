@@ -8,7 +8,8 @@
     <title>VetCare | Trusted Veterinary Medicines</title>
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=17">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=19">
+{% include 'pwa/head.html' %}
 
     <!-- HTMX for dynamic interactions (Phase 4) -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
@@ -76,6 +77,14 @@
 
             <!-- User Actions -->
             <div class="header-actions">
+                {# Shown by static/js/pwa.js only when the browser allows installing. #}
+                <button type="button" id="install-app" class="action-item install-app" hidden>
+                    <div class="action-icon"><i class="fa-solid fa-download" aria-hidden="true"></i></div>
+                    <div class="action-text">
+                        <span>Get the app</span>
+                        <strong>Install app</strong>
+                    </div>
+                </button>
                 {% if user.is_authenticated %}
                 <div class="account-menu" data-account-menu>
                     <button type="button" class="account-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="account-dropdown">
@@ -95,7 +104,7 @@
                         <a href="{% url 'cart' %}" class="account-link"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> My Cart</a>
                         <a href="{% url 'wishlist' %}" class="account-link"><i class="fa-regular fa-heart" aria-hidden="true"></i> Wishlist</a>
                         {% if user.is_admin %}
-                        <a href="{% url 'panel_dashboard' %}" class="account-link"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Admin panel</a>
+                        <a href="{% url 'adminpanel:dashboard' %}" class="account-link"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Admin panel</a>
                         {% endif %}
                         <form method="post" action="{% url 'logout' %}" class="account-logout">
                             {% csrf_token %}

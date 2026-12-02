@@ -120,6 +120,29 @@ BEGIN
 END
 GO
 
+-- ---------------------------------------------------------------- Addresses
+-- Saved delivery addresses (profile page). Every query is scoped by user_id.
+-- At most one row per user has is_default = 1 (kept by store/db.py).
+IF OBJECT_ID(N'dbo.store_address', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.store_address (
+        id          BIGINT IDENTITY(1,1) PRIMARY KEY,
+        user_id     INT            NOT NULL REFERENCES dbo.Users(UserId),
+        label       NVARCHAR(30)   NOT NULL DEFAULT 'Home',   -- Home, Shop, Farm, Other
+        full_name   NVARCHAR(100)  NOT NULL,
+        phone       NVARCHAR(20)   NOT NULL,
+        line1       NVARCHAR(200)  NOT NULL,
+        line2       NVARCHAR(200)  NULL,
+        city        NVARCHAR(100)  NOT NULL,
+        state       NVARCHAR(50)   NOT NULL,
+        pincode     NVARCHAR(6)    NOT NULL,
+        is_default  BIT            NOT NULL DEFAULT 0,
+        created_at  DATETIMEOFFSET NOT NULL DEFAULT SYSDATETIMEOFFSET()
+    );
+    CREATE INDEX IX_store_address_user ON dbo.store_address(user_id);
+END
+GO
+
 -- ---------------------------------------------------------------- Sessions
 -- Used by store/session_backend.py (login and anonymous carts).
 IF OBJECT_ID(N'dbo.django_session', N'U') IS NULL

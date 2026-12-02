@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}{% if product %}Edit product{% else %}Add product{% endif %}{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,7 +6,7 @@
         <h1>{% if product %}Edit product{% else %}Add product{% endif %}</h1>
         {% if product %}<p>{{ product.name }}</p>{% endif %}
     </div>
-    <a class="btn btn-ghost" href="{% url 'panel_products' %}">Back to products</a>
+    <a class="btn btn-ghost" href="{% url 'adminpanel:products' %}">Back to products</a>
 </div>
 
 <div class="card card-pad form">
@@ -14,27 +14,27 @@
         {% csrf_token %}
         {% for error in form.non_field_errors %}<div class="flash error">{{ error }}</div>{% endfor %}
         <div class="form-grid">
-            {% include 'panel/_field.html' with field=form.name full=True %}
+            {% include 'adminpanel/_field.html' with field=form.name full=True %}
             <fieldset class="field full animal-checks">
                 <legend>{{ form.animals.label }}</legend>
                 <div class="checks">
                     {% for choice in form.animals %}
                     <label class="check">{{ choice.tag }} {{ choice.choice_label }}</label>
                     {% empty %}
-                    <span class="help">No animals yet. <a href="{% url 'panel_animal_create' %}">Add one</a>.</span>
+                    <span class="help">No animals yet. <a href="{% url 'adminpanel:animal_create' %}">Add one</a>.</span>
                     {% endfor %}
                 </div>
                 <span class="help">{{ form.animals.help_text }}</span>
                 {% for error in form.animals.errors %}<span class="err">{{ error }}</span>{% endfor %}
             </fieldset>
-            {% include 'panel/_field.html' with field=form.category_id full=True %}
+            {% include 'adminpanel/_field.html' with field=form.category_id full=True %}
             <div class="field full price-row" data-price-calc>
-                {% include 'panel/_field.html' with field=form.old_price %}
-                {% include 'panel/_field.html' with field=form.discount %}
-                {% include 'panel/_field.html' with field=form.price %}
+                {% include 'adminpanel/_field.html' with field=form.old_price %}
+                {% include 'adminpanel/_field.html' with field=form.discount %}
+                {% include 'adminpanel/_field.html' with field=form.price %}
                 <p class="price-preview help" data-price-preview aria-live="polite"></p>
             </div>
-            {% include 'panel/_field.html' with field=form.description full=True %}
+            {% include 'adminpanel/_field.html' with field=form.description full=True %}
             <div class="field full">
                 <label for="{{ form.image.id_for_label }}">Photo</label>
                 {% if product and product.image_url %}
@@ -54,14 +54,14 @@
         </div>
         <div class="form-actions">
             <button class="btn" type="submit">{% if product %}Save changes{% else %}Add product{% endif %}</button>
-            <a class="btn btn-ghost" href="{% url 'panel_products' %}">Cancel</a>
+            <a class="btn btn-ghost" href="{% url 'adminpanel:products' %}">Cancel</a>
         </div>
     </form>
 
     {% if product %}
     <div class="danger-zone">
         <p>Deleting removes this product from the site and from every customer's cart. To take it off the site for a while, untick "Visible on the site" instead.</p>
-        <form method="post" action="{% url 'panel_product_delete' product.id %}" onsubmit="return confirm('Delete this product permanently?');">
+        <form method="post" action="{% url 'adminpanel:product_delete' product.id %}" onsubmit="return confirm('Delete this product permanently?');">
             {% csrf_token %}
             <button class="btn btn-danger" type="submit"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete product</button>
         </form>

@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}{% if category %}Edit category{% else %}Add category{% endif %}{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,14 +6,14 @@
         <h1>{% if category %}Edit category{% else %}Add category{% endif %}</h1>
         {% if category %}<p>{{ category.name }}</p>{% endif %}
     </div>
-    <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Back to product categories</a>
+    <a class="btn btn-ghost" href="{% url 'adminpanel:categories' %}">Back to product categories</a>
 </div>
 
 <div class="card card-pad form">
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         <div class="form-grid">
-            {% include 'panel/_field.html' with field=form.name full=True %}
+            {% include 'adminpanel/_field.html' with field=form.name full=True %}
             <div class="field full">
                 <label for="{{ form.image.id_for_label }}">Image</label>
                 {% if category and category.image_url %}
@@ -26,14 +26,14 @@
         </div>
         <div class="form-actions">
             <button class="btn" type="submit">{% if category %}Save changes{% else %}Add category{% endif %}</button>
-            <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Cancel</a>
+            <a class="btn btn-ghost" href="{% url 'adminpanel:categories' %}">Cancel</a>
         </div>
     </form>
 
     {% if category %}
     <div class="danger-zone">
         <p>{% if product_count %}This category has {{ product_count }} product{{ product_count|pluralize }}. When you delete it, you choose whether to move them to another category or delete them too.{% else %}This category has no products.{% endif %}</p>
-        <a class="btn btn-danger" href="{% url 'panel_category_delete' category.id %}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete category</a>
+        <a class="btn btn-danger" href="{% url 'adminpanel:category_delete' category.id %}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete category</a>
     </div>
     {% endif %}
 </div>

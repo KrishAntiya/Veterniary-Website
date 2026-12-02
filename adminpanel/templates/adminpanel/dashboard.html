@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,39 +6,39 @@
         <h1>Dashboard</h1>
         <p>Welcome back, {{ user.FullName }}.</p>
     </div>
-    <a class="btn" href="{% url 'panel_product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add product</a>
+    <a class="btn" href="{% url 'adminpanel:product_create' %}"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add product</a>
 </div>
 
 <div class="stats">
-    <a class="card stat" href="{% url 'panel_products' %}">
+    <a class="card stat" href="{% url 'adminpanel:products' %}">
         <div class="num">{{ stats.products }}</div>
         <div class="label">Products</div>
         <div class="sub">{{ stats.products_live }} visible · {{ stats.products_hidden }} hidden</div>
     </a>
-    <a class="card stat" href="{% url 'panel_products' %}">
+    <a class="card stat" href="{% url 'adminpanel:products' %}">
         <div class="num">{{ stats.products_no_image }}</div>
         <div class="label">Products without a photo</div>
         <div class="sub">Add photos so they look right on the site</div>
     </a>
-    <a class="card stat" href="{% url 'panel_products' %}?category=none">
+    <a class="card stat" href="{% url 'adminpanel:products' %}?category=none">
         <div class="num">{{ stats.products_no_category }}</div>
         <div class="label">Products without a category</div>
         <div class="sub">Give them a product category</div>
     </a>
-    <a class="card stat" href="{% url 'panel_products' %}?animal=none">
+    <a class="card stat" href="{% url 'adminpanel:products' %}?animal=none">
         <div class="num">{{ stats.products_no_animal }}</div>
         <div class="label">Products without an animal</div>
         <div class="sub">They don't show on any animal page</div>
     </a>
-    <a class="card stat" href="{% url 'panel_animals' %}">
+    <a class="card stat" href="{% url 'adminpanel:animals' %}">
         <div class="num">{{ stats.animals }}</div>
         <div class="label">Animals</div>
     </a>
-    <a class="card stat" href="{% url 'panel_categories' %}">
+    <a class="card stat" href="{% url 'adminpanel:categories' %}">
         <div class="num">{{ stats.categories }}</div>
         <div class="label">Product categories</div>
     </a>
-    <a class="card stat" href="{% url 'panel_users' %}">
+    <a class="card stat" href="{% url 'adminpanel:users' %}">
         <div class="num">{{ stats.users }}</div>
         <div class="label">Users</div>
         <div class="sub">{{ stats.admins }} admin{{ stats.admins|pluralize }}</div>
