@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% comment %}
+Shared layout for the account pages (/profile/...): header with the user's
+initials, a side menu (tabs on phones), messages, then each page's content.
+{% endcomment %}
+
+{% block content %}
+<div class="account-page">
+    <div class="container">
+        <header class="account-header">
+            <div class="account-identity">
+                <span class="account-avatar-lg" aria-hidden="true">{{ user.initials }}</span>
+                <div>
+                    <h1 class="account-name">{{ profile.FullName }}</h1>
+                    <p class="account-meta">{{ profile.Email }}{% if profile.CreatedAt %} <span aria-hidden="true">|</span> Member since {{ profile.CreatedAt|date:"F Y" }}{% endif %}</p>
+                </div>
+            </div>
+            {% if user.is_admin %}
+            <a href="{% url 'adminpanel:dashboard' %}" class="account-btn account-btn-primary"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Admin panel</a>
+            {% endif %}
+        </header>
+
+        <div class="account-layout">
+            <nav class="account-nav" aria-label="Account">
+                <a href="{% url 'profile' %}" {% if section == 'overview' %}aria-current="page"{% endif %}><i class="fa-solid fa-house-user" aria-hidden="true"></i> Overview</a>
+                <a href="{% url 'profile_details' %}" {% if section == 'details' %}aria-current="page"{% endif %}><i class="fa-regular fa-id-card" aria-hidden="true"></i> My details</a>
+                <a href="{% url 'profile_addresses' %}" {% if section == 'addresses' %}aria-current="page"{% endif %}><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Addresses</a>
+                <a href="{% url 'profile_password' %}" {% if section == 'password' %}aria-current="page"{% endif %}><i class="fa-solid fa-key" aria-hidden="true"></i> Change password</a>
+                <form method="post" action="{% url 'logout' %}" class="account-nav-logout">
+                    {% csrf_token %}
+                    <button type="submit"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Logout</button>
+                </form>
+            </nav>
+
+            <section class="account-content">
+                {% if messages %}
+                <div class="account-messages" role="status">
+                    {% for message in messages %}
+                    <p class="account-message {% if message.tags %}is-{{ message.tags }}{% endif %}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% block account_content %}{% endblock %}
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

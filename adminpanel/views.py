@@ -12,8 +12,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from . import db
-from .auth import admin_required
-from .panel_forms import AnimalForm, CategoryForm, ProductForm, save_image
+from store.auth import admin_required
+from .forms import AnimalForm, CategoryForm, ProductForm, save_image
 
 PER_PAGE = 25
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ def _int(value, default=None):
 
 @admin_required
 def dashboard(request):
-    return render(request, 'panel/dashboard.html', {
+    return render(request, 'adminpanel/dashboard.html', {
         'section': 'dashboard',
         'stats': db.dashboard_stats(),
     })
@@ -50,7 +50,7 @@ def products(request):
     page = max(1, _int(request.GET.get('page'), 1))
     rows, total = db.panel_products(search, category_id, page, PER_PAGE, animal_id=animal_id)
     pages = max(1, math.ceil(total / PER_PAGE))
-    return render(request, 'panel/products.html', {
+    return render(request, 'adminpanel/products.html', {
         'section': 'products',
         'products': rows,
         'total': total,
@@ -87,8 +87,8 @@ def product_create(request):
             db.set_product_animals(new_id, form.cleaned_data['animals'])
         audit(request, 'added product %r (id %s)', form.cleaned_data['name'], new_id)
         messages.success(request, f"Added “{form.cleaned_data['name']}”.")
-        return redirect('panel_products')
-    return render(request, 'panel/product_form.html', {
+        return redirect('adminpanel:products')
+    return render(request, 'adminpanel/product_form.html', {
         'section': 'products', 'form': form, 'product': None,
     })
 
@@ -109,8 +109,8 @@ def product_edit(request, product_id):
             db.set_product_animals(product_id, form.cleaned_data['animals'])
         audit(request, 'edited product %r (id %s)', form.cleaned_data['name'], product_id)
         messages.success(request, f"Saved “{form.cleaned_data['name']}”.")
-        return redirect('panel_products')
-    return render(request, 'panel/product_form.html', {
+        return redirect('adminpanel:products')
+    return render(request, 'adminpanel/product_form.html', {
         'section': 'products', 'form': form, 'product': product,
     })
 
@@ -124,7 +124,7 @@ def product_delete(request, product_id):
     db.delete_product(product_id)
     audit(request, 'DELETED product %r (id %s)', product['name'], product_id)
     messages.success(request, f"Deleted “{product['name']}”.")
-    return redirect('panel_products')
+    return redirect('adminpanel:products')
 
 
 @admin_required
@@ -140,14 +140,14 @@ def product_toggle(request, product_id):
     next_url = request.POST.get('next', '')
     if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         return redirect(next_url)
-    return redirect('panel_products')
+    return redirect('adminpanel:products')
 
 
 # ---------------------------------------------------------------- categories
 
 @admin_required
 def categories(request):
-    return render(request, 'panel/categories.html', {
+    return render(request, 'adminpanel/categories.html', {
         'section': 'categories',
         'categories': db.panel_categories(),
     })
@@ -161,8 +161,8 @@ def category_create(request):
         new_id = db.create_category(form.cleaned_data['name'], image)
         audit(request, 'added category %r (id %s)', form.cleaned_data['name'], new_id)
         messages.success(request, f"Added category “{form.cleaned_data['name']}”.")
-        return redirect('panel_categories')
-    return render(request, 'panel/category_form.html', {
+        return redirect('adminpanel:categories')
+    return render(request, 'adminpanel/category_form.html', {
         'section': 'categories', 'form': form, 'category': None,
     })
 
@@ -179,8 +179,8 @@ def category_edit(request, category_id):
         db.update_category(category_id, form.cleaned_data['name'], image)
         audit(request, 'edited category %r (id %s)', form.cleaned_data['name'], category_id)
         messages.success(request, f"Saved category “{form.cleaned_data['name']}”.")
-        return redirect('panel_categories')
-    return render(request, 'panel/category_form.html', {
+        return redirect('adminpanel:categories')
+    return render(request, 'adminpanel/category_form.html', {
         'section': 'categories', 'form': form, 'category': category,
         'product_count': db.category_product_count(category_id),
     })
@@ -229,10 +229,10 @@ def category_delete(request, category_id):
                 else:
                     audit(request, 'DELETED category %r (id %s)', name, category_id)
                     messages.success(request, f"Deleted category “{name}”.")
-                return redirect('panel_categories')
+                return redirect('adminpanel:categories')
         product_count = db.category_product_count(category_id)
 
-    return render(request, 'panel/category_delete.html', {
+    return render(request, 'adminpanel/category_delete.html', {
         'section': 'categories',
         'category': category,
         'product_count': product_count,
@@ -245,7 +245,7 @@ def category_delete(request, category_id):
 
 @admin_required
 def animals(request):
-    return render(request, 'panel/animals.html', {
+    return render(request, 'adminpanel/animals.html', {
         'section': 'animals',
         'animals': db.panel_animals(),
     })
@@ -260,8 +260,8 @@ def animal_create(request):
         new_id = db.create_animal(d['name'], d['sort_order'], image)
         audit(request, 'added animal %r (id %s)', d['name'], new_id)
         messages.success(request, f"Added animal “{d['name']}”.")
-        return redirect('panel_animals')
-    return render(request, 'panel/animal_form.html', {
+        return redirect('adminpanel:animals')
+    return render(request, 'adminpanel/animal_form.html', {
         'section': 'animals', 'form': form, 'animal': None,
     })
 
@@ -279,8 +279,8 @@ def animal_edit(request, animal_id):
         db.update_animal(animal_id, d['name'], d['sort_order'], image)
         audit(request, 'edited animal %r (id %s)', d['name'], animal_id)
         messages.success(request, f"Saved animal “{d['name']}”.")
-        return redirect('panel_animals')
-    return render(request, 'panel/animal_form.html', {
+        return redirect('adminpanel:animals')
+    return render(request, 'adminpanel/animal_form.html', {
         'section': 'animals', 'form': form, 'animal': animal,
         'product_count': db.animal_product_count(animal_id),
     })
@@ -296,8 +296,8 @@ def animal_delete(request, animal_id):
         untagged = db.delete_animal(animal_id)
         audit(request, 'DELETED animal %r (id %s), untagged %s products', animal['name'], animal_id, untagged)
         messages.success(request, f"Deleted animal “{animal['name']}”. Its products were kept.")
-        return redirect('panel_animals')
-    return render(request, 'panel/animal_delete.html', {
+        return redirect('adminpanel:animals')
+    return render(request, 'adminpanel/animal_delete.html', {
         'section': 'animals', 'animal': animal,
         'product_count': db.animal_product_count(animal_id),
     })
@@ -308,7 +308,7 @@ def animal_delete(request, animal_id):
 @admin_required
 def users(request):
     search = request.GET.get('q', '').strip()
-    return render(request, 'panel/users.html', {
+    return render(request, 'adminpanel/users.html', {
         'section': 'users',
         'users': db.panel_users(search),
         'q': search,
@@ -322,9 +322,9 @@ def user_toggle(request, user_id, flag):
         raise Http404
     if user_id == request.user.UserId:
         messages.error(request, "You can't change your own admin or active status.")
-        return redirect('panel_users')
+        return redirect('adminpanel:users')
     if not db.toggle_user_flag(user_id, flag):
         raise Http404
     audit(request, 'toggled %s for UserId %s', flag, user_id)
     messages.success(request, 'User updated.')
-    return redirect('panel_users')
+    return redirect('adminpanel:users')

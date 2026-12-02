@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}Delete category{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,7 +6,7 @@
         <h1>Delete “{{ category.name }}”?</h1>
         <p>{% if product_count %}This category has {{ product_count }} product{{ product_count|pluralize }}.{% else %}This category has no products.{% endif %}</p>
     </div>
-    <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Back to product categories</a>
+    <a class="btn btn-ghost" href="{% url 'adminpanel:categories' %}">Back to product categories</a>
 </div>
 
 <div class="card card-pad form">
@@ -54,7 +54,7 @@
 
         <div class="form-actions">
             <button class="btn btn-danger" type="submit" onclick="return confirm('Delete this category? This cannot be undone.');"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete category</button>
-            <a class="btn btn-ghost" href="{% url 'panel_categories' %}">Cancel</a>
+            <a class="btn btn-ghost" href="{% url 'adminpanel:categories' %}">Cancel</a>
         </div>
     </form>
 </div>

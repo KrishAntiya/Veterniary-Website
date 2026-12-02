@@ -5,18 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>{% block title %}Admin{% endblock %} · Swastik Pharma admin</title>
-    <link rel="stylesheet" href="{% static 'css/panel.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'adminpanel/panel.css' %}?v=6">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
 <div class="panel">
     <nav class="panel-side" aria-label="Admin sections">
         <div class="panel-brand">Swastik Pharma <small>Admin panel</small></div>
-        <a href="{% url 'panel_dashboard' %}" class="{% if section == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Dashboard</a>
-        <a href="{% url 'panel_products' %}" class="{% if section == 'products' %}active{% endif %}"><i class="fa-solid fa-box" aria-hidden="true"></i> Products</a>
-        <a href="{% url 'panel_animals' %}" class="{% if section == 'animals' %}active{% endif %}"><i class="fa-solid fa-paw" aria-hidden="true"></i> Animals</a>
-        <a href="{% url 'panel_categories' %}" class="{% if section == 'categories' %}active{% endif %}"><i class="fa-solid fa-tags" aria-hidden="true"></i> Product categories</a>
-        <a href="{% url 'panel_users' %}" class="{% if section == 'users' %}active{% endif %}"><i class="fa-solid fa-users" aria-hidden="true"></i> Users</a>
+        <a href="{% url 'adminpanel:dashboard' %}" class="{% if section == 'dashboard' %}active{% endif %}"><i class="fa-solid fa-gauge" aria-hidden="true"></i> Dashboard</a>
+        <a href="{% url 'adminpanel:products' %}" class="{% if section == 'products' %}active{% endif %}"><i class="fa-solid fa-box" aria-hidden="true"></i> Products</a>
+        <a href="{% url 'adminpanel:animals' %}" class="{% if section == 'animals' %}active{% endif %}"><i class="fa-solid fa-paw" aria-hidden="true"></i> Animals</a>
+        <a href="{% url 'adminpanel:categories' %}" class="{% if section == 'categories' %}active{% endif %}"><i class="fa-solid fa-tags" aria-hidden="true"></i> Product categories</a>
+        <a href="{% url 'adminpanel:users' %}" class="{% if section == 'users' %}active{% endif %}"><i class="fa-solid fa-users" aria-hidden="true"></i> Users</a>
         <div class="spacer"></div>
         <a href="{% url 'home' %}"><i class="fa-solid fa-store" aria-hidden="true"></i> View site</a>
         <a href="{% url 'profile' %}"><i class="fa-solid fa-user" aria-hidden="true"></i> My profile</a>

@@ -1,0 +1,8 @@
+{% comment %}The text of one saved address. Usage: {% include 'account/_address.html' with address=a %}{% endcomment %}
+<address class="account-address">
+    <span class="account-address-label">{{ address.label }}{% if address.is_default %} <span class="account-badge">Default</span>{% endif %}</span>
+    <strong>{{ address.full_name }}</strong>
+    {{ address.line1 }}{% if address.line2 %}, {{ address.line2 }}{% endif %}<br>
+    {{ address.city }}, {{ address.state }} {{ address.pincode }}<br>
+    <span class="account-address-phone">Mobile: {{ address.phone }}</span>
+</address>

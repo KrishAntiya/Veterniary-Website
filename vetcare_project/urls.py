@@ -3,6 +3,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
+    path('manage/', include('adminpanel.urls')),  # admin panel (Users.is_admin = 1 only)
     path('', include('store.urls')),
 ]
 

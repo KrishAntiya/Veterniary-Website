@@ -110,7 +110,7 @@ def category_id_for(name, cache):
         else:
             cache[key] = db.scalar(
                 "INSERT INTO store_category (name, slug) OUTPUT INSERTED.id VALUES (%s, %s)",
-                [name, db._slugify_unique('store_category', name)],
+                [name, db.slugify_unique('store_category', name)],
             )
             print(f"  + created product category: {name}")
     return cache[key]

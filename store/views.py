@@ -5,10 +5,14 @@ from django.contrib import messages
 from django.contrib.auth.hashers import make_password
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from . import auth, db, password_reset
 from .auth import login_required
-from .forms import ForgotPasswordForm, SetNewPasswordForm, UserLoginForm, UserRegistrationForm
+from .forms import (
+    AddressForm, ChangePasswordForm, ForgotPasswordForm, ProfileDetailsForm,
+    SetNewPasswordForm, UserLoginForm, UserRegistrationForm,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -20,9 +24,115 @@ CART_TOKEN_KEY = 'cart_token'
 MAX_QTY_PER_ADD = 99   # matches the max on the product card's quantity box
 
 
+# ================================================================ account / profile
+# Templates live in store/templates/account/. Every address query is scoped to
+# request.user.UserId in store/db.py, so a foreign id simply returns 404.
+
+def _account(request, template, section, **context):
+    context.update(section=section, profile=db.get_user_profile(request.user.UserId))
+    return render(request, f'account/{template}', context)
+
+
 @login_required
 def profile(request):
-    return render(request, 'profile.html')
+    user_id = request.user.UserId
+    return _account(request, 'overview.html', 'overview',
+                    default_address=db.default_address(user_id),
+                    address_count=db.address_count(user_id))
+
+
+@login_required
+def profile_details(request):
+    user = request.user
+    form = ProfileDetailsForm(request.POST or None,
+                              initial={'FullName': user.FullName, 'PhoneNumber': user.PhoneNumber or ''})
+    if request.method == 'POST' and form.is_valid():
+        db.update_user_details(user.UserId, form.cleaned_data['FullName'], form.cleaned_data['PhoneNumber'])
+        request.user = auth.CurrentUser(db.get_user_by_id(user.UserId))
+        logger.info('Profile details updated for %s (UserId %s)', user.Email, user.UserId)
+        messages.success(request, 'Your details are saved.')
+        return redirect('profile')
+    return _account(request, 'details.html', 'details', form=form)
+
+
+@login_required
+def profile_password(request):
+    row = db.get_user_by_id(request.user.UserId)
+    form = ChangePasswordForm(request.POST or None, user_row=row)
+    if request.method == 'POST' and form.is_valid():
+        db.set_password_hash(row['UserId'], make_password(form.cleaned_data['password1']))
+        # Log in again so this browser gets the new password fingerprint:
+        # it stays signed in while every other device is signed out.
+        auth.login(request, db.get_user_by_id(row['UserId']))
+        logger.info('Password changed for %s (UserId %s) from %s', row['Email'], row['UserId'], client_ip(request))
+        messages.success(request, 'Your password is changed. Other devices have been logged out.')
+        return redirect('profile')
+    if request.method == 'POST' and 'old_password' in form.errors:
+        logger.warning('Change password: wrong current password for %s from %s', row['Email'], client_ip(request))
+    return _account(request, 'password.html', 'password', form=form)
+
+
+@login_required
+def profile_addresses(request):
+    return _account(request, 'addresses.html', 'addresses',
+                    addresses=db.user_addresses(request.user.UserId),
+                    max_addresses=db.MAX_ADDRESSES)
+
+
+@login_required
+def address_create(request):
+    user_id = request.user.UserId
+    if db.address_count(user_id) >= db.MAX_ADDRESSES:
+        messages.error(request, f'You can save up to {db.MAX_ADDRESSES} addresses. Delete one to add another.')
+        return redirect('profile_addresses')
+    form = AddressForm(request.POST or None,
+                       initial={'full_name': request.user.FullName, 'phone': request.user.PhoneNumber or ''})
+    if request.method == 'POST' and form.is_valid():
+        address_id = db.create_address(user_id, form.cleaned_data)
+        logger.info('Address %s added by UserId %s', address_id, user_id)
+        messages.success(request, 'Address added.')
+        return redirect('profile_addresses')
+    return _account(request, 'address_form.html', 'addresses', form=form, address=None)
+
+
+@login_required
+def address_edit(request, address_id):
+    user_id = request.user.UserId
+    address = db.get_address(user_id, address_id)
+    if address is None:
+        raise Http404
+    initial = {k: address[k] or '' for k in ('label', 'full_name', 'phone', 'line1', 'line2',
+                                               'city', 'state', 'pincode')}
+    initial['is_default'] = address['is_default']
+    form = AddressForm(request.POST or None, initial=initial)
+    if request.method == 'POST' and form.is_valid():
+        db.update_address(user_id, address_id, form.cleaned_data)
+        logger.info('Address %s edited by UserId %s', address_id, user_id)
+        messages.success(request, 'Address saved.')
+        return redirect('profile_addresses')
+    return _account(request, 'address_form.html', 'addresses', form=form, address=address)
+
+
+@login_required
+@require_POST
+def address_delete(request, address_id):
+    user_id = request.user.UserId
+    if not db.delete_address(user_id, address_id):
+        raise Http404
+    logger.info('Address %s deleted by UserId %s', address_id, user_id)
+    messages.success(request, 'Address deleted.')
+    return redirect('profile_addresses')
+
+
+@login_required
+@require_POST
+def address_default(request, address_id):
+    user_id = request.user.UserId
+    if not db.set_default_address(user_id, address_id):
+        raise Http404
+    logger.info('Address %s set as default by UserId %s', address_id, user_id)
+    messages.success(request, 'Default address updated.')
+    return redirect('profile_addresses')
 
 
 def category(request):

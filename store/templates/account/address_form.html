@@ -1,0 +1,33 @@
+{% extends 'account/base.html' %}
+
+{% block account_content %}
+<article class="account-card">
+    <div class="account-card-head">
+        <h2>{% if address %}Edit address{% else %}Add a delivery address{% endif %}</h2>
+        <a href="{% url 'profile_addresses' %}" class="account-link">Back to addresses</a>
+    </div>
+    <form method="post" class="account-form" novalidate>
+        {% csrf_token %}
+        <div class="account-form-grid">
+            {% include 'account/_field.html' with field=form.label %}
+            {% include 'account/_field.html' with field=form.full_name %}
+            {% include 'account/_field.html' with field=form.phone %}
+            {% include 'account/_field.html' with field=form.pincode %}
+            {% include 'account/_field.html' with field=form.line1 full=True %}
+            {% include 'account/_field.html' with field=form.line2 full=True %}
+            {% include 'account/_field.html' with field=form.city %}
+            {% include 'account/_field.html' with field=form.state %}
+            {% if not address.is_default %}
+            <div class="account-field is-full account-check">
+                {{ form.is_default }}
+                <label for="{{ form.is_default.id_for_label }}">{{ form.is_default.label }}</label>
+            </div>
+            {% endif %}
+        </div>
+        <div class="account-form-actions">
+            <button type="submit" class="account-btn account-btn-primary">{% if address %}Save address{% else %}Add address{% endif %}</button>
+            <a href="{% url 'profile_addresses' %}" class="account-btn">Cancel</a>
+        </div>
+    </form>
+</article>
+{% endblock %}

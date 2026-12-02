@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}{% if animal %}Edit animal{% else %}Add animal{% endif %}{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -6,15 +6,15 @@
         <h1>{% if animal %}Edit animal{% else %}Add animal{% endif %}</h1>
         {% if animal %}<p>{{ animal.name }}</p>{% endif %}
     </div>
-    <a class="btn btn-ghost" href="{% url 'panel_animals' %}">Back to animals</a>
+    <a class="btn btn-ghost" href="{% url 'adminpanel:animals' %}">Back to animals</a>
 </div>
 
 <div class="card card-pad form">
     <form method="post" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         <div class="form-grid">
-            {% include 'panel/_field.html' with field=form.name %}
-            {% include 'panel/_field.html' with field=form.sort_order %}
+            {% include 'adminpanel/_field.html' with field=form.name %}
+            {% include 'adminpanel/_field.html' with field=form.sort_order %}
             <div class="field full">
                 <label for="{{ form.image.id_for_label }}">Image (shown on the home page tile)</label>
                 {% if animal and animal.image_url %}
@@ -27,14 +27,14 @@
         </div>
         <div class="form-actions">
             <button class="btn" type="submit">{% if animal %}Save changes{% else %}Add animal{% endif %}</button>
-            <a class="btn btn-ghost" href="{% url 'panel_animals' %}">Cancel</a>
+            <a class="btn btn-ghost" href="{% url 'adminpanel:animals' %}">Cancel</a>
         </div>
     </form>
 
     {% if animal %}
     <div class="danger-zone">
         <p>{% if product_count %}{{ product_count }} product{{ product_count|pluralize }} {{ product_count|pluralize:"is,are" }} tagged with this animal. Deleting the animal keeps the products and only removes this tag.{% else %}No products are tagged with this animal.{% endif %}</p>
-        <a class="btn btn-danger" href="{% url 'panel_animal_delete' animal.id %}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete animal</a>
+        <a class="btn btn-danger" href="{% url 'adminpanel:animal_delete' animal.id %}"><i class="fa-solid fa-trash" aria-hidden="true"></i> Delete animal</a>
     </div>
     {% endif %}
 </div>

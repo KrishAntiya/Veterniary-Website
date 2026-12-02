@@ -1,4 +1,4 @@
-{% extends 'panel/base.html' %}
+{% extends 'adminpanel/base.html' %}
 {% block title %}Users{% endblock %}
 {% block content %}
 <div class="panel-head">
@@ -11,7 +11,7 @@
 <form class="toolbar" method="get" role="search">
     <input type="search" name="q" value="{{ q }}" placeholder="Search by name or email" aria-label="Search users">
     <button class="btn btn-ghost" type="submit">Search</button>
-    {% if q %}<a class="btn btn-ghost" href="{% url 'panel_users' %}">Clear</a>{% endif %}
+    {% if q %}<a class="btn btn-ghost" href="{% url 'adminpanel:users' %}">Clear</a>{% endif %}
 </form>
 
 <div class="card">
@@ -31,11 +31,11 @@
                     <td>{% if u.IsActive %}<span class="tag on">Active</span>{% else %}<span class="tag off">Deactivated</span>{% endif %}</td>
                     <td class="actions">
                         {% if u.UserId != user.UserId %}
-                        <form class="inline" method="post" action="{% url 'panel_user_toggle' u.UserId 'admin' %}" onsubmit="return confirm('{% if u.is_admin %}Remove admin access from{% else %}Give admin access to{% endif %} {{ u.FullName|escapejs }}?');">
+                        <form class="inline" method="post" action="{% url 'adminpanel:user_toggle' u.UserId 'admin' %}" onsubmit="return confirm('{% if u.is_admin %}Remove admin access from{% else %}Give admin access to{% endif %} {{ u.FullName|escapejs }}?');">
                             {% csrf_token %}
                             <button class="btn btn-ghost btn-sm" type="submit">{% if u.is_admin %}Remove admin{% else %}Make admin{% endif %}</button>
                         </form>
-                        <form class="inline" method="post" action="{% url 'panel_user_toggle' u.UserId 'active' %}">
+                        <form class="inline" method="post" action="{% url 'adminpanel:user_toggle' u.UserId 'active' %}">
                             {% csrf_token %}
                             <button class="btn {% if u.IsActive %}btn-danger{% else %}btn-ghost{% endif %} btn-sm" type="submit">{% if u.IsActive %}Deactivate{% else %}Activate{% endif %}</button>
                         </form>

@@ -1,0 +1,51 @@
+{% extends 'account/base.html' %}
+
+{% block account_content %}
+<div class="account-cards">
+    <article class="account-card">
+        <div class="account-card-head">
+            <h2>My details</h2>
+            <a href="{% url 'profile_details' %}" class="account-link">Edit</a>
+        </div>
+        <dl class="account-facts">
+            <div><dt>Name</dt><dd>{{ profile.FullName }}</dd></div>
+            <div><dt>Email</dt><dd>{{ profile.Email }}</dd></div>
+            <div><dt>Mobile</dt><dd>{% if profile.PhoneNumber %}{{ profile.PhoneNumber }}{% else %}<a href="{% url 'profile_details' %}">Add your mobile number</a>{% endif %}</dd></div>
+            {% if profile.LastLoginAt %}<div><dt>Last login</dt><dd>{{ profile.LastLoginAt|date:"j M Y, g:i A" }}</dd></div>{% endif %}
+        </dl>
+    </article>
+
+    <article class="account-card">
+        <div class="account-card-head">
+            <h2>Default delivery address</h2>
+            {% if default_address %}<a href="{% url 'profile_addresses' %}" class="account-link">Manage ({{ address_count }})</a>{% endif %}
+        </div>
+        {% if default_address %}
+        {% include 'account/_address.html' with address=default_address %}
+        {% else %}
+        <div class="account-empty">
+            <p>No saved addresses yet. Add one so checkout is quicker.</p>
+            <a href="{% url 'address_create' %}" class="account-btn account-btn-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add address</a>
+        </div>
+        {% endif %}
+    </article>
+
+    <a href="{% url 'cart' %}" class="account-card account-shortcut">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        <span>
+            <strong>My cart</strong>
+            <span>{% if cart_item_count %}{{ cart_item_count }} item{{ cart_item_count|pluralize }} waiting{% else %}Your cart is empty{% endif %}</span>
+        </span>
+        <i class="fa-solid fa-chevron-right account-shortcut-go" aria-hidden="true"></i>
+    </a>
+
+    <a href="{% url 'wishlist' %}" class="account-card account-shortcut">
+        <i class="fa-regular fa-heart" aria-hidden="true"></i>
+        <span>
+            <strong>Wishlist</strong>
+            <span>Products you saved for later</span>
+        </span>
+        <i class="fa-solid fa-chevron-right account-shortcut-go" aria-hidden="true"></i>
+    </a>
+</div>
+{% endblock %}
